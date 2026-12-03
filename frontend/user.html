@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Profile — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/user.js"></script>
+</head>
+<body data-title="Profile" data-page="user">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <section class="panel" id="user"></section>
+    <section class="section" id="people-section" hidden>
+      <div class="section__head"><h2 id="people-title">Followers</h2>
+        <div class="segmented segmented--fill" role="group" aria-label="Show">
+          <button type="button" data-people="followers" aria-pressed="true">Followers</button>
+          <button type="button" data-people="following" aria-pressed="false">Following</button>
+        </div></div>
+      <ul class="people-list" id="people-list"></ul>
+    </section>
+    <section class="section">
+      <div class="section__head"><h2>Playlists</h2></div>
+      <ul class="grid-2" id="user-playlists" style="list-style:none;margin:0;padding:0"></ul>
+    </section>
+  </main>
+</body>
+</html>

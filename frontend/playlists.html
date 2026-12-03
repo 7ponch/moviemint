@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Playlists — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/playlists.js"></script>
+</head>
+<body data-title="Playlists">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <div class="filters-tabs" id="sort-tabs" role="group" aria-label="Sort">
+      <button type="button" data-sort="popular" aria-pressed="true">Most liked</button>
+      <button type="button" data-sort="new" aria-pressed="false">Newest</button>
+      <button type="button" data-sort="mine" aria-pressed="false" hidden>Mine</button>
+    </div>
+    <form id="playlist-filters" class="toolbar" role="search">
+      <label class="sr-only" for="pl-q">Search playlists</label>
+      <input id="pl-q" class="input" name="q" type="search" placeholder="Search playlists: old horror, hopecore">
+      <button type="button" class="btn btn--sm btn--primary" id="new-playlist-btn" hidden>New playlist</button>
+      <span class="meta" id="create-hint" hidden></span>
+    </form>
+    <ul class="grid-2" id="playlist-list" style="list-style:none;margin:16px 0 0;padding:0"></ul>
+    <div class="empty" id="playlist-empty" hidden>No playlists found.</div>
+    <div style="text-align:center;margin-top:28px"><button type="button" class="btn" id="playlist-more" hidden>Show more</button></div>
+
+    <dialog id="playlist-dialog" class="panel dialog">
+      <form id="playlist-form">
+        <h2 style="margin-bottom:16px">New playlist</h2>
+        <label class="field"><span>Title</span><input name="title" required maxlength="100" placeholder="Old horror, hopecore"></label>
+        <label class="field"><span>Description</span><textarea name="description" maxlength="1000"></textarea></label>
+        <div class="field"><span>Label colour</span><div class="swatches" id="pl-colors"></div></div>
+        <label class="toggle"><span class="toggle__text"><b>Public</b><small>Anyone can see and like it</small></span><input name="is_public" type="checkbox" checked></label>
+        <p id="playlist-error" class="error" role="alert" hidden></p>
+        <div class="form-actions"><button type="submit" class="btn btn--primary">Create</button><button type="button" class="btn btn--ghost" id="pl-cancel">Cancel</button></div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

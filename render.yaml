@@ -1,0 +1,22 @@
+# Render Blueprint: New > Blueprint, pick this repository. See DEPLOY.md.
+services:
+  - type: web
+    name: moviemint
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh start.sh
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
+      - key: DATABASE_URL
+        sync: false          # paste the Neon (or other Postgres) connection string
+      - key: SECRET_KEY
+        generateValue: true  # Render makes a long random key
+      - key: TMDB_API_KEY
+        sync: false
+      - key: RUN_SCHEDULER
+        value: "true"
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"

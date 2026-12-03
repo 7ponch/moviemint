@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Movie — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/movie.js"></script>
+</head>
+<body data-title="Movie">
+  <header id="site-header"></header>
+  <main class="main--bleed">
+    <p id="page-error" class="error" role="alert" hidden style="padding:16px 24px"></p>
+
+    <section class="hero" id="hero" aria-labelledby="movie-title">
+      <div class="hero__bg" id="hero-bg"></div>
+      <div class="hero__main">
+        <div class="hero__rule" aria-hidden="true"><i style="top:46%"></i><i style="top:52%"></i><i style="top:58%"></i></div>
+        <p class="eyebrow" id="hero-eyebrow" style="color:rgba(255,255,255,.65)"></p>
+        <h1 class="hero__title" id="movie-title"></h1>
+        <p class="hero__desc" id="hero-desc"></p>
+        <div class="hero__cta">
+          <a class="hero__link" href="#details">More details <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 12h42M38 7l6 5-6 5"/></svg></a>
+          <span id="hero-rating"></span>
+        </div>
+        <div class="hero__cast" id="hero-cast" hidden>
+          <span class="eyebrow">01</span>
+          <span class="eyebrow">Starring</span>
+          <div id="hero-cast-names"></div>
+        </div>
+      </div>
+      <aside class="hero__side">
+        <dl class="hero__facts" id="hero-facts"></dl>
+        <div class="hero__actions" id="hero-actions"></div>
+        <button type="button" class="trailer-thumb" id="trailer-thumb" hidden><span><i>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i>Watch trailer</span></button>
+      </aside>
+      <a class="scroll-cue" href="#details" aria-label="Scroll to details">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+    </section>
+
+    <div class="details" id="details">
+      <div class="details-grid">
+        <div>
+          <section id="scenes-section" hidden style="margin-bottom:40px">
+            <div class="section__head"><h2>Scenes</h2><span class="meta" id="scenes-count"></span></div>
+            <ul class="scenes" id="scenes-list"></ul>
+          </section>
+
+          <section>
+            <div class="section__head"><h2>Reviews</h2><span class="meta" id="reviews-summary"></span></div>
+            <div class="panel" id="review-box" style="margin-bottom:20px">
+              <p class="muted" id="review-hint" hidden></p>
+              <form id="review-form" hidden>
+                <p class="eyebrow" id="review-form-title" style="margin-bottom:10px">Write a review</p>
+                <div class="field">
+                  <span>Your rating</span>
+                  <div class="chips" id="rating-picker" role="radiogroup" aria-label="Rating from 1 to 10"></div>
+                </div>
+                <label class="field"><span>Review</span><textarea name="text" maxlength="1000" placeholder="What did you think? 200+ characters earns a bonus."></textarea></label>
+                <label class="check"><input type="checkbox" name="has_spoiler"><span>Contains spoilers — hide the text until readers tap it</span></label>
+                <p id="review-error" class="error" role="alert" hidden></p>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn--primary">Save review</button>
+                  <button type="button" class="btn btn--danger" id="delete-own-review" hidden>Delete</button>
+                  <span class="meta" id="review-count">0 / 1000</span>
+                </div>
+              </form>
+            </div>
+            <div class="histogram" id="histogram" hidden></div>
+            <ul class="reviews" id="reviews-list"></ul>
+          </section>
+
+          <section class="section" id="collection-section" hidden>
+            <div class="section__head"><h2 id="collection-title">Franchise</h2><a class="link-more" id="collection-link" href="#">Watch order</a></div>
+            <ol class="watch-order" id="collection-list"></ol>
+          </section>
+
+          <section class="section">
+            <div class="section__head"><h2>Cast and crew</h2></div>
+            <ul class="people" id="credits-list"></ul>
+            <p class="empty" id="credits-empty" hidden>No cast information yet.</p>
+          </section>
+        </div>
+
+        <aside>
+          <section class="panel" id="diary-panel" hidden>
+            <div class="panel__head"><h2>Your diary</h2><a class="link-more" href="diary.html">All entries</a></div>
+            <ul class="list-plain" id="diary-entries"></ul>
+            <form id="diary-form" class="diary-quick" style="margin-top:14px">
+              <div class="form-row">
+                <label class="field"><span>Watched on</span><input type="date" name="watched_on" required></label>
+                <label class="field"><span>Rating</span><select name="rating"></select></label>
+              </div>
+              <p class="error" id="diary-error" role="alert" hidden></p>
+              <button type="submit" class="btn btn--sm">Log a viewing</button>
+            </form>
+          </section>
+
+          <section class="panel section">
+            <div class="panel__head"><h2>Where to watch</h2><span class="eyebrow" id="watch-region"></span></div>
+            <p id="free-stream" hidden style="margin-bottom:16px"></p>
+            <div class="providers" id="providers"></div>
+            <p id="providers-link" hidden style="margin-top:14px"></p>
+          </section>
+
+          <section class="panel section">
+            <div class="panel__head"><h2>Dubbing</h2><a class="link-more" href="studios.html">Studios</a></div>
+            <ul class="list-plain" id="dubs-list"></ul>
+            <p class="meta" id="dubs-empty" hidden>No dubbing info yet.</p>
+            <p class="meta" id="dub-hint" hidden style="margin-top:12px"></p>
+            <form id="dub-form" hidden style="margin-top:16px">
+              <label class="field"><span>Studio</span><select name="studio_id" required></select></label>
+              <div class="form-row">
+                <label class="field"><span>Language</span><input name="language" required pattern="[a-z]{2}(-[A-Z]{2})?" placeholder="ru"></label>
+                <label class="field"><span>Watch link</span><input name="watch_url" type="url"></label>
+              </div>
+              <p id="dub-error" class="error" role="alert" hidden></p>
+              <button type="submit" class="btn btn--sm btn--primary">Add dub</button>
+            </form>
+          </section>
+
+          <section class="panel section">
+            <div class="panel__head"><h2>In playlists</h2></div>
+            <ul class="list-plain" id="movie-playlists"></ul>
+            <p class="meta" id="movie-playlists-empty" hidden>Not in any public playlist yet.</p>
+            <form id="add-to-playlist" hidden style="margin-top:16px">
+              <label class="field"><span>Add to my playlist</span><select name="playlist_id" required></select></label>
+              <label class="field"><span>Note</span><input name="note" maxlength="300" placeholder="Why it belongs there"></label>
+              <p id="add-to-playlist-error" class="error" role="alert" hidden></p>
+              <button type="submit" class="btn btn--sm">Add</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+
+      <section class="section" id="similar-section" hidden>
+        <div class="section__head"><h2>If you liked this</h2></div>
+        <ul class="row-scroll" id="similar-list"></ul>
+      </section>
+
+      <details class="panel section" id="admin-panel" hidden>
+        <summary class="serif" style="font-size:22px;cursor:pointer">Edit movie</summary>
+        <form id="edit-movie-form" style="margin-top:18px">
+          <div class="form-row">
+            <label class="field"><span>Title</span><input name="title" required maxlength="100"></label>
+            <label class="field"><span>Year</span><input name="year" type="number" required min="1888" max="2100"></label>
+            <label class="field"><span>Genre</span><input name="genre" required maxlength="50"></label>
+            <label class="field"><span>Release date</span><input name="release_date" type="date"></label>
+          </div>
+          <label class="field"><span>Description</span><textarea name="description" maxlength="1000"></textarea></label>
+          <div class="form-row">
+            <label class="field"><span>Poster URL</span><input name="poster_url" type="url"></label>
+            <label class="field"><span>Backdrop URL</span><input name="backdrop_url" type="url"></label>
+            <label class="field"><span>Trailer URL</span><input name="trailer_url" type="url"></label>
+            <label class="field"><span>Free stream (public domain)</span><input name="free_stream_url" type="url"></label>
+          </div>
+          <label class="field"><span>Section</span>
+            <select name="section"><option value="mainstream">Mainstream</option><option value="hidden_gem">Hidden gem</option></select>
+          </label>
+          <p id="edit-movie-error" class="error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary">Save changes</button>
+            <button type="button" class="btn btn--danger" id="delete-movie-btn">Delete movie</button>
+          </div>
+        </form>
+      </details>
+
+      <footer class="attribution">Where-to-watch data from JustWatch via TMDB.</footer>
+    </div>
+
+    <div class="modal" id="trailer-modal" hidden>
+      <div class="modal__box">
+        <button type="button" class="modal__close" id="trailer-close" aria-label="Close trailer">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div id="trailer-frame" style="width:100%;height:100%"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="scene-modal" hidden role="dialog" aria-modal="true" aria-label="Scene viewer">
+      <figure class="lightbox">
+        <img id="scene-image" alt="">
+        <button type="button" class="lightbox__btn lightbox__btn--prev" id="scene-prev" aria-label="Previous scene">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <button type="button" class="lightbox__btn lightbox__btn--next" id="scene-next" aria-label="Next scene">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <figcaption><span id="scene-position" class="meta"></span>
+          <button type="button" class="lightbox__close" id="scene-close" aria-label="Close scene viewer">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </figcaption>
+      </figure>
+    </div>
+  </main>
+</body>
+</html>

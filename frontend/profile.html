@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Profile — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/profile.js"></script>
+</head>
+<body data-title="Profile">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <section class="panel" id="me-head"></section>
+
+    <section class="section">
+      <div class="section__head"><h2>My playlists</h2><a class="link-more" href="playlists.html">Create or browse</a></div>
+      <ul class="grid-2" id="my-playlist-list" style="list-style:none;margin:0;padding:0"></ul>
+    </section>
+
+    <div class="grid-2 section">
+      <section class="panel">
+        <div class="panel__head"><h2>XP history</h2><a class="link-more" href="leaderboard.html">How levels work</a></div>
+        <ul class="list-plain" id="xp-history"></ul>
+      </section>
+      <section class="panel">
+        <div class="panel__head"><h2>Suggest a movie</h2></div>
+        <p class="meta" id="suggest-hint" hidden></p>
+        <form id="suggest-form" hidden>
+          <div class="form-row">
+            <label class="field"><span>Title</span><input name="title" required maxlength="100"></label>
+            <label class="field"><span>Year</span><input name="year" type="number" min="1888" max="2100"></label>
+          </div>
+          <label class="field"><span>TMDB id (optional)</span><input name="tmdb_id" type="number" min="1"><small>From themoviedb.org/movie/ID</small></label>
+          <label class="field"><span>Why should it be here?</span><textarea name="note" maxlength="500"></textarea></label>
+          <p id="suggest-error" class="error" role="alert" hidden></p>
+          <button type="submit" class="btn btn--primary">Suggest</button>
+        </form>
+        <ul class="list-plain" id="my-suggestions" style="margin-top:16px"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

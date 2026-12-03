@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Tonight — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/tonight.js"></script>
+</head>
+<body data-title="Tonight">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <div class="page-head">
+      <p class="eyebrow">Can't decide?</p>
+      <h1 class="page-title">What to watch tonight</h1>
+    </div>
+    <form class="tonight-form panel" id="tonight-form">
+      <fieldset>
+        <legend class="eyebrow">Mood</legend>
+        <div class="chips" id="mood-chips" role="radiogroup" aria-label="Mood"></div>
+      </fieldset>
+      <fieldset>
+        <legend class="eyebrow">How much time</legend>
+        <div class="chips" id="time-chips" role="radiogroup" aria-label="Running time"></div>
+      </fieldset>
+      <fieldset>
+        <legend class="eyebrow">Where</legend>
+        <div class="chips" id="provider-chips" aria-label="Streaming services"></div>
+      </fieldset>
+      <fieldset id="friends-field">
+        <legend class="eyebrow">Watching with</legend>
+        <div class="chips" id="friend-chips" aria-label="Friends"></div>
+        <p class="meta" id="friends-hint"></p>
+      </fieldset>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Find films</button>
+        <button type="button" class="btn" id="spin">Surprise me</button>
+      </div>
+    </form>
+    <section class="section" aria-live="polite">
+      <div class="tonight-hero" id="tonight-hero" hidden></div>
+      <ul class="tonight-list" id="tonight-list"></ul>
+    </section>
+  </main>
+</body>
+</html>

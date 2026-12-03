@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Franchise — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/collection.js"></script>
+</head>
+<body data-title="Franchise">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <section class="collection-hero" id="collection-hero"></section>
+    <section class="section">
+      <div class="section__head"><h2>Watch order</h2><span class="meta" id="collection-progress"></span></div>
+      <ol class="watch-order watch-order--big" id="collection-list"></ol>
+    </section>
+    <section class="section" id="collections-more" hidden>
+      <div class="section__head"><h2>More franchises</h2></div>
+      <ul class="row-scroll" id="collections-row"></ul>
+    </section>
+  </main>
+</body>
+</html>

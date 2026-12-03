@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Diary — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/diary.js"></script>
+</head>
+<body data-title="Diary">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <div class="page-head page-head--row">
+      <div>
+        <p class="eyebrow" id="diary-eyebrow">Every film you watched, by date</p>
+        <h1 class="page-title">Diary</h1>
+      </div>
+      <label class="field field--inline"><span class="sr-only">Year</span><select id="diary-year"></select></label>
+    </div>
+    <ul class="stat-row stat-row--4" id="diary-stats"></ul>
+    <section class="panel section" id="diary-chart-panel" hidden>
+      <div class="panel__head"><h2>Films per month</h2><span class="meta" id="diary-chart-note"></span></div>
+      <div id="diary-chart"></div>
+    </section>
+    <section class="section">
+      <div id="diary-list"></div>
+    </section>
+    <dialog class="dialog" id="diary-dialog">
+      <form method="dialog" id="diary-edit">
+        <h2 class="serif" style="font-size:24px" id="diary-edit-title">Edit entry</h2>
+        <div class="form-row" style="margin-top:14px">
+          <label class="field"><span>Watched on</span><input type="date" name="watched_on" required></label>
+          <label class="field"><span>Rating</span><select name="rating"></select></label>
+        </div>
+        <label class="check"><input type="checkbox" name="rewatch"><span>This was a rewatch</span></label>
+        <label class="field"><span>Note</span><textarea name="note" maxlength="500" rows="3" placeholder="Where, with whom, what stayed with you"></textarea></label>
+        <p class="error" role="alert" hidden id="diary-edit-error"></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" value="save">Save</button>
+          <button type="submit" class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button>
+          <button type="button" class="btn btn--danger" id="diary-delete" style="margin-left:auto">Delete</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

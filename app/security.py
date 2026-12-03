@@ -39,6 +39,7 @@ def create_access_token(user):
     payload = {
         "sub": str(user.id),
         "role": user.role,
+        "ver": user.token_version or 0,
         "iat": now,
         "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
     }
@@ -58,6 +59,6 @@ def decode_access_token(token):
     except jwt.InvalidTokenError:
         raise TokenError()
     try:
-        return int(payload["sub"])
+        return int(payload["sub"]), int(payload.get("ver", 0))
     except (TypeError, ValueError):
         raise TokenError()

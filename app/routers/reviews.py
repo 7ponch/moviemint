@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, get_optional_user
 from app.schemas.reviews import ReviewCreate, ReviewUpdate, ReviewOut
 from app.services import review_service
 
@@ -13,8 +13,8 @@ def create_review(movie_id: int, data: ReviewCreate, current_user=Depends(get_cu
 
 
 @router.get("/movies/{movie_id}/reviews", response_model=list[ReviewOut])
-def list_reviews(movie_id: int, db=Depends(get_db)):
-    return review_service.list_reviews(db, movie_id)
+def list_reviews(movie_id: int, viewer=Depends(get_optional_user), db=Depends(get_db)):
+    return review_service.list_reviews(db, movie_id, viewer)
 
 
 @router.patch("/reviews/{review_id}", response_model=ReviewOut)

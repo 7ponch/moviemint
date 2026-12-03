@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Playlist — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/playlist.js"></script>
+</head>
+<body data-title="Playlist">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <header class="profile-head" id="playlist-head" style="margin:8px 0 8px"></header>
+    <ul class="cards" id="playlist-items"></ul>
+    <div class="empty" id="playlist-items-empty" hidden>This playlist is empty. Add movies from any movie page.</div>
+
+    <details class="panel section" id="owner-panel" hidden>
+      <summary class="serif" style="font-size:22px;cursor:pointer">Edit playlist</summary>
+      <form id="playlist-edit-form" style="margin-top:18px">
+        <label class="field"><span>Title</span><input name="title" required maxlength="100"></label>
+        <label class="field"><span>Description</span><textarea name="description" maxlength="1000"></textarea></label>
+        <div class="field"><span>Label colour</span><div class="swatches" id="edit-colors"></div></div>
+        <label class="toggle"><span class="toggle__text"><b>Public</b><small>Anyone can see and like it</small></span><input name="is_public" type="checkbox"></label>
+        <p id="playlist-edit-error" class="error" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary">Save</button>
+          <button type="button" class="btn btn--danger" id="playlist-delete">Delete playlist</button>
+        </div>
+      </form>
+    </details>
+  </main>
+</body>
+</html>

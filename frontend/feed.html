@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Friends — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/feed.js"></script>
+</head>
+<body data-title="Friends">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <div class="page-head">
+      <p class="eyebrow">People you follow</p>
+      <h1 class="page-title">Friends feed</h1>
+    </div>
+    <div class="feed-layout">
+      <section>
+        <ul class="feed" id="feed"></ul>
+        <button type="button" class="btn btn--sm" id="feed-more" hidden style="margin-top:18px">Show older</button>
+      </section>
+      <aside class="feed-side" id="people">
+        <section class="panel">
+          <div class="panel__head"><h2>People</h2></div>
+          <div class="segmented segmented--fill" role="group" aria-label="Show" style="margin-bottom:14px">
+            <button type="button" data-tab="suggested" aria-pressed="true">Suggested</button>
+            <button type="button" data-tab="following" aria-pressed="false">Following</button>
+            <button type="button" data-tab="followers" aria-pressed="false">Followers</button>
+          </div>
+          <ul class="people-list people-list--stack" id="people-list"></ul>
+          <form class="people-search" id="people-search" action="search.html">
+            <label class="sr-only" for="people-q">Find people</label>
+            <input class="input" id="people-q" name="q" type="search" placeholder="Find people by name">
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

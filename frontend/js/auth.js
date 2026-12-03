@@ -1,0 +1,268 @@
+import "./select.js";
+import { LANGUAGES, lang, setLang, startTranslator, translateMessage } from "./i18n.js";
+import { themeVars } from "./themes.js";
+import { api, getToken, setToken, clearToken } from "./api.js";
+
+let currentUserPromise = null;
+
+export function getCurrentUser() {
+  if (!getToken()) return Promise.resolve(null);
+  if (!currentUserPromise) {
+    currentUserPromise = api.me().catch(() => {
+      clearToken();
+      return null;
+    });
+  }
+  return currentUserPromise;
+}
+
+export function resetCurrentUser() {
+  currentUserPromise = null;
+}
+
+export function logout() {
+  clearToken();
+  resetCurrentUser();
+  window.location.href = "index.html";
+}
+
+export async function requireLogin() {
+  const user = await getCurrentUser();
+  if (!user) {
+    const next = encodeURIComponent(window.location.pathname + window.location.search);
+    window.location.href = `login.html?next=${next}`;
+  }
+  return user;
+}
+
+const PREFS_KEY = "moviemint_prefs";
+const THEME_KEY = "moviemint_theme"; // resolved CSS variables, read by theme-boot.js before first paint
+
+/* Paint a theme: CSS variables go inline on <html>, so they beat the stylesheet defaults. */
+export function paintTheme(themeId, accentId = "auto") {
+  const { id, dark, vars } = themeVars(themeId, accentId);
+  const root = document.documentElement;
+  for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+  root.dataset.bg = id;
+  root.dataset.theme = dark ? "dark" : "light";
+  root.dataset.accent = accentId;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", vars["--chrome"]);
+  return { dark, vars };
+}
+
+export function applyPrefs(prefs) {
+  const root = document.documentElement;
+  const painted = paintTheme(prefs.background || "mint", prefs.accent || "auto");
+  if (prefs.reduce_motion) root.dataset.motion = "reduce";
+  else delete root.dataset.motion;
+  localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  // "auto" follows the device, so let theme-boot re-resolve it instead of caching one result
+  if (prefs.background === "auto") localStorage.removeItem(THEME_KEY);
+  else localStorage.setItem(THEME_KEY, JSON.stringify(painted));
+}
+
+let settingsPromise = null;
+export function getSettings() {
+  if (!settingsPromise) settingsPromise = getCurrentUser().then((u) => (u ? api.getSettings() : null));
+  return settingsPromise;
+}
+
+export function avatarHtml(user, cls = "avatar") {
+  if (user?.avatar_url) return `<img class="${cls}" src="${escapeHtml(user.avatar_url)}" alt="">`;
+  const letter = escapeHtml((user?.username || "?").slice(0, 1).toUpperCase());
+  return `<span class="${cls}" aria-hidden="true">${letter}</span>`;
+}
+
+const NAV = [
+  { href: "index.html", icon: "home", label: "Home" },
+  { href: "catalog.html", icon: "film", label: "Movies" },
+  { href: "series.html", icon: "tv", label: "Series" },
+  { href: "playlists.html", icon: "playlist", label: "Playlists" },
+  { href: "watchlist.html", icon: "bookmark", label: "Watchlist", auth: true },
+  { href: "feed.html", icon: "users", label: "Friends", auth: true },
+  { href: "diary.html", icon: "book", label: "Diary", auth: true },
+  { href: "tonight.html", icon: "moon", label: "Tonight", auth: true },
+  { href: "calendar.html", icon: "calendar", label: "Calendar" },
+  { href: "leaderboard.html", icon: "trophy", label: "Leaderboard" },
+];
+
+function currentPage() {
+  const file = window.location.pathname.split("/").pop() || "index.html";
+  return file;
+}
+
+export async function renderHeader() {
+  const header = document.getElementById("site-header");
+  if (!header) return;
+  const { icon, logoFull, logoMark } = await import("./icons.js");
+  const user = await getCurrentUser();
+  const here = currentPage();
+  const isHere = (href) => (href === here ? ' aria-current="page"' : "");
+  document.body.classList.add("page");
+
+  const rail = document.createElement("aside");
+  rail.className = "rail";
+  rail.setAttribute("aria-label", "Main");
+  rail.innerHTML = `
+    <a class="rail__logo" href="index.html" aria-label="MovieMint home">${logoMark()}</a>
+    ${NAV.filter((n) => !n.auth || user).map((n) => `
+      <a class="rail__item" href="${n.href}"${isHere(n.href)}>${icon(n.icon)}<span class="tip">${n.label}</span></a>`).join("")}
+    <div class="rail__spacer"></div>
+    ${user?.role === "admin" ? `<a class="rail__item" href="admin.html"${isHere("admin.html")}>${icon("shield")}<span class="tip">Admin</span></a>` : ""}
+    ${user ? `<a class="rail__item" href="settings.html"${isHere("settings.html")}>${icon("settings")}<span class="tip">Settings</span></a>
+      <button type="button" class="rail__item" data-logout>${icon("logout")}<span class="tip">Log out</span></button>` : ""}`;
+  document.body.prepend(rail);
+
+  const title = document.body.dataset.title || document.title.split(" — ")[0];
+  header.className = "topbar";
+  header.innerHTML = `
+    <a class="topbar__brand" href="index.html" aria-label="MovieMint home">${logoFull()}</a>
+    <form class="topbar__search" action="search.html" role="search">
+      ${icon("search", "icon icon--sm")}
+      <label class="sr-only" for="top-search">Search</label>
+      <input id="top-search" name="q" type="search" placeholder="Search movies, people, playlists" autocomplete="off">
+    </form>
+    <div class="topbar__title" id="topbar-title">${here === "index.html" ? logoFull() : escapeHtml(title)}</div>
+    <div class="topbar__right">
+      <div class="lang-switch">
+        <button type="button" class="lang-switch__btn" id="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language">${icon("globe", "icon icon--sm")}<span>${lang() === "kk" ? "KZ" : lang().toUpperCase()}</span></button>
+        <ul class="lang-switch__menu" id="lang-menu" hidden>${Object.entries(LANGUAGES).map(([code, name]) => `
+          <li><button type="button" data-lang="${code}" aria-current="${code === lang()}">${name}</button></li>`).join("")}</ul>
+      </div>
+      ${user
+        ? `<a class="xp-pill" href="leaderboard.html" title="${user.level.xp} XP"><b>Lv ${user.level.level}</b> ${escapeHtml(user.level.rank)}</a>
+           <a class="bell" id="nav-bell" href="notifications.html" aria-label="Notifications">${icon("bell")}</a>
+           <a href="profile.html" aria-label="Your profile">${avatarHtml(user)}</a>`
+        : `<nav class="auth-links"><a href="login.html">Log in</a><a href="register.html" class="btn btn--sm btn--primary">Sign up</a></nav>`}
+    </div>`;
+  const q = new URLSearchParams(window.location.search).get("q");
+  if (here === "search.html" && q) header.querySelector("#top-search").value = q;
+
+  const tabbar = document.createElement("nav");
+  tabbar.className = "tabbar";
+  tabbar.setAttribute("aria-label", "Main");
+  const tabs = [
+    { href: "index.html", icon: "home", label: "Home" },
+    { href: "catalog.html", icon: "film", label: "Movies" },
+    { href: "search.html", icon: "search", label: "Search" },
+    { href: "playlists.html", icon: "playlist", label: "Playlists" },
+    user
+      ? { href: "profile.html", icon: "user", label: "Me" }
+      : { href: "login.html", icon: "user", label: "Log in" },
+  ];
+  tabbar.innerHTML = tabs.map((t) => `
+    <a href="${t.href}"${isHere(t.href)}>${icon(t.icon)}<span>${t.label}</span></a>`).join("");
+  document.body.append(tabbar);
+
+  document.querySelectorAll("[data-logout]").forEach((b) => b.addEventListener("click", logout));
+  const langBtn = document.getElementById("lang-btn");
+  const langMenu = document.getElementById("lang-menu");
+  langBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    langMenu.hidden = !langMenu.hidden;
+    langBtn.setAttribute("aria-expanded", String(!langMenu.hidden));
+  });
+  document.addEventListener("click", () => { langMenu.hidden = true; langBtn.setAttribute("aria-expanded", "false"); });
+  langMenu.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-lang]");
+    if (!b) return;
+    if (user) await api.updateSettings({ language: b.dataset.lang }).catch(() => {});
+    setLang(b.dataset.lang);
+  });
+  document.querySelectorAll("[data-logo]").forEach((el) => { el.innerHTML = logoFull(); });
+  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 4);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  if (user) {
+    api.unreadCount().then(({ unread }) => {
+      const bell = document.getElementById("nav-bell");
+      if (bell && unread) bell.dataset.count = unread > 99 ? "99+" : unread;
+    }).catch(() => {});
+    getSettings().then((prefs) => {
+      if (!prefs) return;
+      applyPrefs(prefs);
+      // A language picked on this device wins and is saved to the account;
+      // a device that never picked one follows the account.
+      if (prefs.language && prefs.language !== lang()) {
+        if (localStorage.getItem("moviemint_lang")) api.updateSettings({ language: lang() }).catch(() => {});
+        else setLang(prefs.language);
+      }
+    }).catch(() => {});
+  }
+}
+
+export function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+export function showError(el, err) {
+  el.textContent = err ? translateMessage(err.message || String(err)) : "";
+  el.hidden = !err;
+}
+
+function nextUrl() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  // Only same-site paths: "/x" is fine, but "//host" and "/\host" would send the user to another site.
+  return next && /^\/(?![/\\])/.test(next) ? next : "index.html";
+}
+
+function initLoginForm() {
+  const form = document.getElementById("login-form");
+  if (!form) return;
+  const errorEl = document.getElementById("form-error");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    showError(errorEl, null);
+    const fd = new FormData(form);
+    try {
+      const { access_token } = await api.login({
+        username: fd.get("username"),
+        password: fd.get("password"),
+      });
+      setToken(access_token);
+      window.location.href = nextUrl();
+    } catch (err) {
+      showError(errorEl, err);
+    }
+  });
+}
+
+function initRegisterForm() {
+  const form = document.getElementById("register-form");
+  if (!form) return;
+  const errorEl = document.getElementById("form-error");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    showError(errorEl, null);
+    const fd = new FormData(form);
+    const username = fd.get("username");
+    const password = fd.get("password");
+
+    if (password !== fd.get("password_confirm")) {
+      showError(errorEl, new Error("Passwords do not match"));
+      return;
+    }
+
+    try {
+      await api.register({ username, email: fd.get("email"), password });
+      const { access_token } = await api.login({ username, password });
+      setToken(access_token);
+      window.location.href = "index.html";
+    } catch (err) {
+      showError(errorEl, err);
+    }
+  });
+}
+
+startTranslator();
+renderHeader();
+initLoginForm();
+initRegisterForm();

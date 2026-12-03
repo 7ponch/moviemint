@@ -2,7 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 
 from app.models import Movie, Review, WatchlistItem
-from app.services.common import commit_or_409
+from app.services.common import commit_or_409, title_matches
 
 HIDDEN_GEM_MIN_RATING = 8.0
 HIDDEN_GEM_MAX_REVIEWS = 5
@@ -31,12 +31,20 @@ def get_movie(db, movie_id):
     return movie
 
 
-def list_movies(db, genre, q, section):
-    stmt = select(Movie).order_by(Movie.id)
+SORT_ORDERS = {
+    "new": (Movie.id.desc(),),
+    "rating": (Movie.rating.desc(), Movie.reviews_count.desc(), Movie.id.desc()),
+    "year": (Movie.year.desc(), Movie.id.desc()),
+    "title": (func.lower(Movie.title), Movie.id),
+}
+
+
+def list_movies(db, genre, q, section, sort="new", limit=50, offset=0):
+    stmt = select(Movie).order_by(*SORT_ORDERS[sort]).limit(limit).offset(offset)
     if genre:
         stmt = stmt.where(func.lower(Movie.genre) == genre.lower())
     if q:
-        stmt = stmt.where(Movie.title.icontains(q, autoescape=True))
+        stmt = stmt.where(title_matches(Movie, q))
     if section:
         stmt = stmt.where(Movie.section == section)
     return db.scalars(stmt).all()
@@ -45,6 +53,16 @@ def list_movies(db, genre, q, section):
 def update_movie(db, movie_id, data):
     movie = get_movie(db, movie_id)
     changes = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None}
+    for field in ("free_stream_url", "poster_url", "trailer_url", "backdrop_url"):
+        if changes.get(field) == "":
+            changes[field] = None
+    if "release_date" in changes:
+        if "year" not in changes:
+            changes["year"] = changes["release_date"].year
+        elif changes["year"] != changes["release_date"].year:
+            raise HTTPException(status_code=422, detail="year must match release_date")
+    elif "year" in changes and movie.release_date is not None and movie.release_date.year != changes["year"]:
+        raise HTTPException(status_code=422, detail="year must match release_date")
     new_title = changes.get("title", movie.title)
     new_year = changes.get("year", movie.year)
     if _title_taken(db, new_title, new_year, exclude_id=movie_id):

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Person — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/person.js"></script>
+</head>
+<body data-title="Person">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <header class="profile-head" id="person" style="margin:8px 0 8px"></header>
+    <div class="filters-tabs" id="role-tabs" role="group" aria-label="Role">
+      <button type="button" data-role="" aria-pressed="true">All</button>
+      <button type="button" data-role="actor" aria-pressed="false">Acting</button>
+      <button type="button" data-role="director" aria-pressed="false">Directing</button>
+    </div>
+    <ul class="cards" id="filmography"></ul>
+    <div class="empty" id="filmography-empty" hidden>No films in the catalog yet.</div>
+  </main>
+</body>
+</html>

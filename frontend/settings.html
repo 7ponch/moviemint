@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Settings — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/settings.js"></script>
+</head>
+<body data-title="Settings">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <div class="settings-layout">
+      <nav class="settings-nav" aria-label="Settings sections">
+        <a href="#appearance">Appearance</a>
+        <a href="#recommendations">Recommendations</a>
+        <a href="#notifications">Notifications</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#language">Language</a>
+        <a href="#region">Region</a>
+        <a href="#account">Account</a>
+        <a href="#security">Password</a>
+        <a href="#danger">Delete account</a>
+      </nav>
+      <div>
+        <p class="save-state" id="save-state" role="status" aria-live="polite"></p>
+
+        <section class="panel settings-section" id="appearance">
+          <h2>Appearance</h2>
+          <p class="muted">How MovieMint looks on this account, on every device.</p>
+          <div class="field"><span>Theme</span>
+            <div class="theme-tools">
+              <label class="sr-only" for="theme-search">Search themes</label>
+              <input id="theme-search" class="input" type="search" placeholder="Search themes: noir, western, pastel…" autocomplete="off">
+              <div class="segmented" id="theme-filter" role="group" aria-label="Show">
+                <button type="button" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" data-filter="dark" aria-pressed="false">Dark</button>
+                <button type="button" data-filter="light" aria-pressed="false">Light</button>
+              </div>
+              <button type="button" class="btn btn--sm" id="theme-random">Random</button>
+            </div>
+            <p class="meta" id="theme-current" style="margin:4px 0 2px"></p>
+            <div class="themes" id="theme-picker" role="radiogroup" aria-label="Theme"></div>
+            <p class="empty" id="theme-empty" hidden>No theme matches that search.</p>
+          </div>
+          <div class="field" style="margin-top:8px"><span>Accent colour</span>
+            <div class="swatches" id="accent-picker"></div>
+            <small id="accent-name">Each theme has its own accent; pick a colour here to override it.</small></div>
+          <label class="toggle"><span class="toggle__text"><b>Reduce motion</b><small>Turn off carousel and hover animations</small></span>
+            <input type="checkbox" data-pref="reduce_motion"></label>
+        </section>
+
+        <section class="panel settings-section" id="recommendations">
+          <h2>Recommendations</h2>
+          <p class="muted">Pick up to 10 genres you love. Without any, we learn from what you watch.</p>
+          <div class="chips" id="genre-picker" role="group" aria-label="Favourite genres"></div>
+          <p class="meta" id="genre-count" style="margin-top:10px"></p>
+          <div style="margin-top:12px">
+            <label class="toggle"><span class="toggle__text"><b>Hide movies already in my watchlist</b><small>Only suggest things you have not added yet</small></span>
+              <input type="checkbox" data-pref="recs_hide_watchlist"></label>
+            <label class="toggle"><span class="toggle__text"><b>Include hidden gems</b><small>Highly rated films few people have reviewed</small></span>
+              <input type="checkbox" data-pref="recs_include_gems"></label>
+          </div>
+        </section>
+
+        <section class="panel settings-section" id="notifications">
+          <h2>Notifications</h2>
+          <p class="muted">Choose what lands in your bell. Follow people, series and studios from their pages.</p>
+          <label class="toggle"><span class="toggle__text"><b>New films from people I follow</b><small>An actor or director you follow is in a new or upcoming film</small></span>
+            <input type="checkbox" data-notify="person_movie"></label>
+          <label class="toggle"><span class="toggle__text"><b>New episodes</b><small>A series you follow airs a new episode</small></span>
+            <input type="checkbox" data-notify="episode"></label>
+          <label class="toggle"><span class="toggle__text"><b>New dubs from my studios</b><small>A dubbing studio you follow adds a new film</small></span>
+            <input type="checkbox" data-notify="studio_dub"></label>
+          <label class="toggle"><span class="toggle__text"><b>Premieres</b><small>A film on your watchlist comes out</small></span>
+            <input type="checkbox" data-notify="premiere"></label>
+          <label class="toggle"><span class="toggle__text"><b>New followers</b><small>Someone starts following you</small></span>
+            <input type="checkbox" data-notify="new_follower"></label>
+          <label class="toggle"><span class="toggle__text"><b>Review likes</b><small>Someone likes one of your reviews</small></span>
+            <input type="checkbox" data-notify="review_like"></label>
+          <label class="toggle"><span class="toggle__text"><b>Review comments</b><small>Someone comments on one of your reviews</small></span>
+            <input type="checkbox" data-notify="review_comment"></label>
+          <label class="toggle"><span class="toggle__text"><b>Playlist likes</b><small>Someone likes one of your playlists</small></span>
+            <input type="checkbox" data-notify="playlist_like"></label>
+          <label class="toggle"><span class="toggle__text"><b>Level ups</b><small>You reach a new level or rank</small></span>
+            <input type="checkbox" data-notify="level_up"></label>
+        </section>
+
+        <section class="panel settings-section" id="privacy">
+          <h2>Privacy</h2>
+          <label class="toggle"><span class="toggle__text"><b>Show what I am watching</b><small>Your avatar can appear in “… and 3 others are watching this”, and people who follow you see your diary in their feed. Reviews are always public.</small></span>
+            <input type="checkbox" data-pref="show_activity"></label>
+        </section>
+
+        <section class="panel settings-section" id="language">
+          <h2>Language</h2>
+          <p class="muted">Film titles and descriptions use the translation from TMDB when there is one.</p>
+          <div class="segmented" id="language-picker" role="radiogroup" aria-label="Interface language"></div>
+        </section>
+
+        <section class="panel settings-section" id="region">
+          <h2>Region</h2>
+          <p class="muted">Where-to-watch shows the streaming services available in this country.</p>
+          <label class="field" style="max-width:320px"><span>Country</span><select id="region-select"></select></label>
+        </section>
+
+        <section class="panel settings-section" id="account">
+          <h2>Account</h2>
+          <form id="profile-form">
+            <div class="form-row">
+              <label class="field"><span>Username</span>
+                <input name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" autocomplete="username"></label>
+              <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+            </div>
+            <div class="field"><span>Avatar URL</span>
+              <div style="display:flex;gap:14px;align-items:center">
+                <span id="avatar-preview"></span>
+                <input name="avatar_url" type="url" placeholder="https://" style="flex:1">
+              </div>
+              <small id="avatar-hint" hidden></small>
+            </div>
+            <p id="profile-error" class="error" role="alert" hidden></p>
+            <div class="form-actions"><button type="submit" class="btn btn--primary">Save account</button><span class="ok-text" id="profile-saved" hidden>Saved</span></div>
+          </form>
+        </section>
+
+        <section class="panel settings-section" id="security">
+          <h2>Password</h2>
+          <p class="muted">Changing it signs you out everywhere else.</p>
+          <form id="password-form">
+            <label class="field"><span>Current password</span><input name="current_password" type="password" required autocomplete="current-password"></label>
+            <div class="form-row">
+              <label class="field"><span>New password</span><input name="new_password" type="password" required minlength="8" maxlength="72" autocomplete="new-password"><small>8+ characters with a digit</small></label>
+              <label class="field"><span>Repeat new password</span><input name="confirm" type="password" required autocomplete="new-password"></label>
+            </div>
+            <p id="password-error" class="error" role="alert" hidden></p>
+            <div class="form-actions"><button type="submit" class="btn">Change password</button><span class="ok-text" id="password-saved" hidden>Password changed</span></div>
+          </form>
+        </section>
+
+        <section class="panel settings-section" id="danger">
+          <h2>Delete account</h2>
+          <p class="muted">Permanently deletes your account, reviews, watchlist, playlists and XP. This cannot be undone.</p>
+          <form id="delete-form">
+            <label class="field" style="max-width:320px"><span>Type your username to confirm</span><input name="confirm" required autocomplete="off"></label>
+            <p id="delete-error" class="error" role="alert" hidden></p>
+            <button type="submit" class="btn btn--danger">Delete my account</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

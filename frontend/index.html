@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Oswald:wght@500;600&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/home.js"></script>
+</head>
+<body data-title="Discover">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+
+    <section class="showcase" id="showcase" aria-label="Featured films" tabindex="-1"></section>
+
+    <div class="home-panels">
+      <section class="panel" aria-labelledby="pick-title">
+        <div class="panel__head">
+          <h2 id="pick-title">Pick of the week</h2>
+          <label class="sr-only" for="pick-source">Pick from</label>
+          <select class="select-mini" id="pick-source">
+            <option value="best">Best new</option>
+            <option value="gem">Hidden gem</option>
+            <option value="fresh">Just released</option>
+          </select>
+        </div>
+        <div id="pick"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="popular-title">
+        <div class="panel__head">
+          <h2 id="popular-title">Popular</h2>
+          <div style="display:flex;gap:16px">
+            <label class="sr-only" for="popular-days">Period</label>
+            <select class="select-mini" id="popular-days">
+              <option value="7">This week</option>
+              <option value="30">This month</option>
+              <option value="365">This year</option>
+            </select>
+            <label class="sr-only" for="popular-genre">Genre</label>
+            <select class="select-mini" id="popular-genre"><option value="">All genres</option></select>
+          </div>
+        </div>
+        <ul class="tiles" id="popular"></ul>
+      </section>
+    </div>
+
+    <section class="section" id="for-you-section" hidden>
+      <div class="section__head">
+        <h2>For you</h2>
+        <a class="link-more" href="settings.html#recommendations">Tune recommendations</a>
+      </div>
+      <ul class="row-scroll" id="for-you"></ul>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2>New releases</h2>
+        <a class="link-more" href="catalog.html?sort=year">All movies</a>
+      </div>
+      <ul class="row-scroll" id="new-releases"></ul>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2>Hidden gems</h2>
+        <a class="link-more" href="catalog.html?section=hidden_gem">See all</a>
+      </div>
+      <ul class="row-scroll" id="hidden-gems"></ul>
+    </section>
+
+    <section class="section" id="reviews-section">
+      <div class="section__head"><h2>What people are saying</h2></div>
+      <div id="featured-wrap" hidden>
+        <p class="eyebrow" style="margin-bottom:12px">Reviews of the week</p>
+        <ul class="reviews" id="featured-reviews" style="margin-bottom:28px"></ul>
+      </div>
+      <div class="grid-2" id="review-columns">
+        <div>
+          <p class="eyebrow" style="margin-bottom:12px">Loved it</p>
+          <ul class="reviews" id="praised-reviews"></ul>
+        </div>
+        <div>
+          <p class="eyebrow" style="margin-bottom:12px">Not for them</p>
+          <ul class="reviews" id="criticized-reviews"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2>Playlists from the community</h2>
+        <a class="link-more" href="playlists.html">All playlists</a>
+      </div>
+      <ul class="grid-2" id="playlists" style="list-style:none;margin:0;padding:0"></ul>
+    </section>
+
+    <footer class="attribution">
+      Movie data and where-to-watch information from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
+    </footer>
+  </main>
+</body>
+</html>

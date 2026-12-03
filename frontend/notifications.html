@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Notifications — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/notifications.js"></script>
+</head>
+<body data-title="Activity">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel__head">
+          <h2>Notifications</h2>
+          <div style="display:flex;gap:10px;align-items:center">
+            <label class="sr-only" for="unread-only">Show</label>
+            <select class="select-mini" id="unread-only"><option value="">All</option><option value="1">Unread</option></select>
+            <button type="button" class="btn btn--sm" id="read-all">Mark all read</button>
+          </div>
+        </div>
+        <ul class="notes" id="notifications"></ul>
+        <p class="empty" id="notifications-empty" hidden>You are all caught up.</p>
+        <p class="meta" style="margin-top:14px">Choose which notifications you get in <a href="settings.html#notifications" style="color:var(--accent)">settings</a>.</p>
+      </section>
+      <section class="panel">
+        <div class="panel__head"><h2>Following</h2></div>
+        <div id="follows"></div>
+        <p class="eyebrow" style="margin:22px 0 10px">People you might like</p>
+        <ul class="list-plain" id="suggested-people"></ul>
+        <p class="meta" id="suggested-empty" hidden>Watch a few more movies to get suggestions.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

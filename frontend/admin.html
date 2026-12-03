@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Admin — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/admin.js"></script>
+</head>
+<body data-title="Admin">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+
+    <nav class="filters-tabs admin-tabs" role="tablist" aria-label="Admin sections" hidden id="admin-tabs">
+      <button type="button" role="tab" data-tab="security" aria-selected="true">Security</button>
+      <button type="button" role="tab" data-tab="reports" aria-selected="false">Reports</button>
+      <button type="button" role="tab" data-tab="users" aria-selected="false">Users</button>
+      <button type="button" role="tab" data-tab="log" aria-selected="false">Audit log</button>
+      <button type="button" role="tab" data-tab="content" aria-selected="false">Content</button>
+    </nav>
+
+    <!-- ---------- security overview ---------- -->
+    <div class="admin-pane" data-pane="security" role="tabpanel">
+      <ul class="stat-row" id="sec-stats"></ul>
+      <div class="admin-split">
+        <section class="panel" aria-labelledby="activity-title">
+          <div class="panel__head">
+            <h2 id="activity-title">Sign-ins, last 7 days</h2>
+            <div class="chart-legend" aria-hidden="true">
+              <span><i class="sw sw--ok"></i>Successful</span><span><i class="sw sw--bad"></i>Failed</span>
+            </div>
+          </div>
+          <div class="chart" id="activity-chart"></div>
+          <details class="chart-table">
+            <summary class="meta">Show as table</summary>
+            <table class="admin-table" id="activity-table"></table>
+          </details>
+        </section>
+        <section class="panel" aria-labelledby="lockouts-title">
+          <div class="panel__head"><h2 id="lockouts-title">Locked out now</h2><button type="button" class="btn btn--sm btn--ghost" id="refresh-lockouts">Refresh</button></div>
+          <p class="meta" style="margin-bottom:14px">5 wrong passwords in 15 minutes lock a username; 20 lock an IP address. Locks lift on their own after 15 minutes.</p>
+          <ul class="list-plain lockouts" id="lockouts"></ul>
+          <p class="empty" id="lockouts-empty" hidden>Nobody is locked out.</p>
+        </section>
+      </div>
+      <section class="panel section" aria-labelledby="recent-title">
+        <div class="panel__head"><h2 id="recent-title">Recent warnings</h2><button type="button" class="btn btn--sm btn--ghost" data-goto="log">Open audit log</button></div>
+        <div class="table-wrap"><table class="admin-table" id="recent-warnings"></table></div>
+        <p class="empty" id="recent-empty" hidden>No failed or blocked sign-ins recently.</p>
+      </section>
+    </div>
+
+    <!-- ---------- users ---------- -->
+    <div class="admin-pane" data-pane="reports" role="tabpanel" hidden>
+      <div class="segmented" id="reports-status" role="group" aria-label="Show reports" style="margin-bottom:18px">
+        <button type="button" data-status="open" aria-pressed="true">Open</button>
+        <button type="button" data-status="resolved" aria-pressed="false">Actioned</button>
+        <button type="button" data-status="dismissed" aria-pressed="false">Dismissed</button>
+        <button type="button" data-status="all" aria-pressed="false">All</button>
+      </div>
+      <ul class="reports" id="reports-list"></ul>
+      <p class="empty" id="reports-empty" hidden></p>
+      <div class="pager" id="reports-pager"></div>
+    </div>
+
+    <div class="admin-pane" data-pane="users" role="tabpanel" hidden>
+      <form class="admin-filters" id="user-filters" role="search">
+        <label class="sr-only" for="user-q">Search users</label>
+        <input class="input" id="user-q" name="q" placeholder="Search username or email" maxlength="100">
+        <label class="sr-only" for="user-role">Role</label>
+        <select class="input" id="user-role" name="role"><option value="">All roles</option><option value="admin">Admins</option><option value="user">Users</option></select>
+        <label class="sr-only" for="user-status">Status</label>
+        <select class="input" id="user-status" name="status"><option value="">Any status</option><option value="active">Active</option><option value="banned">Banned</option></select>
+      </form>
+      <div class="table-wrap"><table class="admin-table admin-table--users" id="users-table"></table></div>
+      <p class="empty" id="users-empty" hidden>No users match.</p>
+      <div class="pager" id="users-pager"></div>
+    </div>
+
+    <!-- ---------- audit log ---------- -->
+    <div class="admin-pane" data-pane="log" role="tabpanel" hidden>
+      <form class="admin-filters" id="log-filters" role="search">
+        <label class="sr-only" for="log-q">Search username or IP</label>
+        <input class="input" id="log-q" name="q" placeholder="Search username or IP" maxlength="100">
+        <label class="sr-only" for="log-kind">Event</label>
+        <select class="input" id="log-kind" name="kind">
+          <option value="">All events</option>
+          <option value="blocked">Blocked (locked, banned, rate-limited)</option>
+          <option value="login_failed">Failed sign-ins</option>
+          <option value="login_success">Successful sign-ins</option>
+          <option value="admin">Admin actions</option>
+          <option value="register">New accounts</option>
+          <option value="password_change">Password changes</option>
+        </select>
+      </form>
+      <div class="table-wrap"><table class="admin-table" id="log-table"></table></div>
+      <p class="empty" id="log-empty" hidden>No events match.</p>
+      <div class="pager" id="log-pager"></div>
+    </div>
+
+    <!-- ---------- content (TMDB, suggestions, jobs) ---------- -->
+    <div class="admin-pane grid-2" data-pane="content" role="tabpanel" hidden>
+      <section class="panel">
+        <div class="panel__head"><h2>Import from TMDB</h2></div>
+        <form id="tmdb-search-form" class="toolbar" role="search">
+          <label class="sr-only" for="tq">Search TMDB</label>
+          <input id="tq" class="input" name="q" required placeholder="Search TMDB">
+          <select class="select-mini" name="kind" aria-label="Kind"><option value="movie">Movies</option><option value="series">Series</option></select>
+          <button type="submit" class="btn btn--sm btn--primary">Search</button>
+        </form>
+        <ul class="list-plain" id="tmdb-results"></ul>
+        <form id="tmdb-list-form" class="toolbar" style="margin-top:18px">
+          <label class="sr-only" for="tlist">List</label>
+          <select id="tlist" class="input" name="name"><option value="popular">Popular</option><option value="now_playing">Now playing</option><option value="upcoming">Upcoming</option><option value="top_rated">Top rated</option></select>
+          <label class="sr-only" for="tpages">Pages</label>
+          <input id="tpages" class="input" name="pages" type="number" min="1" max="5" value="1" style="max-width:90px">
+          <button type="submit" class="btn btn--sm">Import list</button>
+        </form>
+        <p class="meta" id="tmdb-status" role="status"></p>
+      </section>
+      <section class="panel">
+        <div class="panel__head"><h2>Movie suggestions</h2></div>
+        <ul class="list-plain" id="suggestions"></ul>
+        <p class="meta" id="suggestions-empty" hidden>No pending suggestions.</p>
+      </section>
+      <section class="panel">
+        <div class="panel__head"><h2>Daily job</h2></div>
+        <p class="muted" style="margin-bottom:14px">Refreshes followed series from TMDB and sends new-episode notifications. Schedule <code>python -m app.jobs daily</code> to run it automatically.</p>
+        <button type="button" class="btn" id="run-daily">Run now</button>
+        <p class="meta" id="daily-status" role="status" style="margin-top:10px"></p>
+      </section>
+    </div>
+
+    <dialog class="dialog" id="confirm-dialog">
+      <form method="dialog" class="confirm">
+        <h2 class="serif" id="confirm-title" style="font-size:24px"></h2>
+        <p class="muted" id="confirm-text" style="margin:10px 0 16px"></p>
+        <label class="field" id="confirm-reason-field" hidden><span>Reason (shown to the user)</span>
+          <input name="reason" maxlength="300" placeholder="e.g. spam reviews"></label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" value="ok" id="confirm-ok">Confirm</button>
+          <button type="submit" class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

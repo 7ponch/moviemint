@@ -1,0 +1,10 @@
+.git
+.env
+.claude
+.idea
+.vscode
+venv
+.venv
+**/__pycache__
+**/*.pyc
+tests

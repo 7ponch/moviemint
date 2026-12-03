@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Series — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/series.js"></script>
+</head>
+<body data-title="Series">
+  <header id="site-header"></header>
+  <main id="series-main">
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <section id="series-list-view" hidden>
+      <form id="series-search" class="toolbar" role="search">
+        <label class="sr-only" for="s-q">Search series</label>
+        <input id="s-q" class="input" name="q" type="search" placeholder="Search series">
+      </form>
+      <ul class="tiles" id="series-list" style="margin-top:20px"></ul>
+      <div class="empty" id="series-empty" hidden>No series yet. Admins can import them from TMDB.</div>
+    </section>
+  </main>
+  <div id="series-detail-view" hidden>
+    <section class="hero" id="hero" aria-labelledby="series-title">
+      <div class="hero__bg" id="hero-bg"></div>
+      <div class="hero__main">
+        <div class="hero__rule" aria-hidden="true"><i style="top:46%"></i><i style="top:52%"></i><i style="top:58%"></i></div>
+        <p class="eyebrow" id="hero-eyebrow" style="color:rgba(255,255,255,.65)"></p>
+        <h1 class="hero__title" id="series-title" translate="no"></h1>
+        <p class="hero__desc" id="hero-desc"></p>
+        <div class="hero__cta"><a class="hero__link" href="#episodes-section">Episodes <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 12h42M38 7l6 5-6 5"/></svg></a></div>
+      </div>
+      <aside class="hero__side">
+        <dl class="hero__facts" id="hero-facts"></dl>
+        <div class="hero__actions" id="follow-slot"></div>
+      </aside>
+    </section>
+    <div class="details" id="episodes-section">
+      <div class="section__head"><h2>Episodes</h2><span class="meta" id="next-episode"></span></div>
+      <div class="episodes" id="episodes"></div>
+    </div>
+  </div>
+</body>
+</html>

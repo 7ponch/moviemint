@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Watchlist — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/watchlist.js"></script>
+</head>
+<body data-title="Watchlist">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <div class="filters-tabs" id="status-tabs" role="group" aria-label="Filter by status">
+      <button type="button" data-status="" aria-pressed="true">All</button>
+      <button type="button" data-status="planned" aria-pressed="false">Plan to watch</button>
+      <button type="button" data-status="watched" aria-pressed="false">Watched</button>
+    </div>
+    <div class="toolbar" id="labels-bar" hidden>
+      <span class="eyebrow">Labels</span>
+      <ul class="chips" id="labels" style="list-style:none;margin:0;padding:0"></ul>
+    </div>
+    <ul class="cards" id="watchlist"></ul>
+    <div class="empty" id="watchlist-empty" hidden>Nothing here yet. <a href="catalog.html" style="color:var(--accent)">Browse movies</a> and add a few.</div>
+  </main>
+</body>
+</html>

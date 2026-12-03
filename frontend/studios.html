@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Studios — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/studios.js"></script>
+</head>
+<body data-title="Dubbing studios">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <section id="studio-list-view" hidden>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel__head"><h2>All studios</h2></div>
+          <ul class="list-plain" id="studio-list"></ul>
+          <p class="empty" id="studio-empty" hidden>No studios yet.</p>
+        </div>
+        <div class="panel">
+          <div class="panel__head"><h2>Add a studio</h2></div>
+          <p class="meta" id="studio-hint" hidden></p>
+          <form id="studio-form" hidden>
+            <label class="field"><span>Name</span><input name="name" required maxlength="100"></label>
+            <label class="field"><span>Website</span><input name="url" type="url"></label>
+            <label class="field"><span>About</span><textarea name="description" maxlength="1000"></textarea></label>
+            <p id="studio-error" class="error" role="alert" hidden></p>
+            <button type="submit" class="btn btn--primary">Add studio</button>
+          </form>
+        </div>
+      </div>
+    </section>
+    <section id="studio-detail-view" hidden>
+      <header class="profile-head" id="studio" style="margin:8px 0 8px"></header>
+      <ul class="cards" id="studio-dubs"></ul>
+    </section>
+  </main>
+</body>
+</html>

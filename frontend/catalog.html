@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Movies — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/catalog.js"></script>
+</head>
+<body data-title="Movies">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+
+    <div class="filters-tabs" id="section-tabs" role="group" aria-label="Section">
+      <button type="button" data-section="" aria-pressed="true">All movies</button>
+      <button type="button" data-section="hidden_gem" aria-pressed="false">Hidden gems</button>
+      <button type="button" data-section="mainstream" aria-pressed="false">Mainstream</button>
+    </div>
+
+    <form id="filters" class="toolbar" role="search">
+      <label class="sr-only" for="f-q">Search titles</label>
+      <input id="f-q" class="input" name="q" type="search" placeholder="Search titles">
+      <label class="sr-only" for="f-genre">Genre</label>
+      <select id="f-genre" class="input" name="genre"><option value="">All genres</option></select>
+      <label class="sr-only" for="f-sort">Sort</label>
+      <select id="f-sort" class="select-mini" name="sort">
+        <option value="new">Recently added</option>
+        <option value="rating">Top rated</option>
+        <option value="year">Release year</option>
+        <option value="title">Title A–Z</option>
+      </select>
+      <input type="hidden" name="section" value="">
+      <button type="button" class="btn btn--sm" id="random-btn" hidden>Surprise me</button>
+    </form>
+
+    <ul class="cards" id="movie-list"></ul>
+    <p class="empty" id="movie-empty" hidden>No movies match these filters.</p>
+    <div style="text-align:center;margin-top:36px"><button type="button" class="btn" id="load-more" hidden>Show more</button></div>
+
+    <details class="panel section" id="admin-panel" hidden>
+      <summary class="serif" style="font-size:22px;cursor:pointer">Add a movie</summary>
+      <form id="create-movie-form" style="margin-top:18px">
+          <div class="form-row">
+            <label class="field"><span>Title</span><input name="title" required maxlength="100"></label>
+            <label class="field"><span>Year</span><input name="year" type="number" required min="1888" max="2100"></label>
+            <label class="field"><span>Genre</span><input name="genre" required maxlength="50"></label>
+            <label class="field"><span>Release date</span><input name="release_date" type="date"></label>
+          </div>
+          <label class="field"><span>Description</span><textarea name="description" maxlength="1000"></textarea></label>
+          <div class="form-row">
+            <label class="field"><span>Poster URL</span><input name="poster_url" type="url"></label>
+            <label class="field"><span>Backdrop URL</span><input name="backdrop_url" type="url"></label>
+            <label class="field"><span>Trailer URL</span><input name="trailer_url" type="url"></label>
+            <label class="field"><span>Free stream (public domain)</span><input name="free_stream_url" type="url"></label>
+          </div>
+          <label class="field"><span>Section</span>
+            <select name="section"><option value="mainstream">Mainstream</option><option value="hidden_gem">Hidden gem</option></select>
+          </label>
+        <p id="create-movie-error" class="error" role="alert" hidden></p>
+        <div class="form-actions"><button type="submit" class="btn btn--primary">Add movie</button>
+          <span class="meta">Tip: importing from TMDB in Admin fills everything automatically.</span></div>
+      </form>
+    </details>
+  </main>
+</body>
+</html>

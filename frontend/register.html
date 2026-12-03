@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sign up — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/auth.js"></script>
+</head>
+<body data-title="Sign up">
+  <header id="site-header"></header>
+  <main>
+    <div class="auth-wrap">
+      <section class="panel auth-card">
+        <div class="auth-logo" data-logo></div>
+        <h1>Join MovieMint</h1>
+        <p class="muted">Track what you watch, earn levels, make playlists.</p>
+        <form id="register-form">
+          <label class="field"><span>Username</span>
+            <input name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" autocomplete="username">
+            <small>Letters, numbers and underscores</small></label>
+          <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+          <label class="field"><span>Password</span>
+            <input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+            <small>At least 8 characters, including a digit</small></label>
+          <label class="field"><span>Confirm password</span><input name="password_confirm" type="password" required autocomplete="new-password"></label>
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <div class="form-actions"><button type="submit" class="btn btn--primary" style="flex:1">Create account</button></div>
+        </form>
+        <p class="meta" style="margin-top:18px">Already have an account? <a href="login.html" style="color:var(--accent)">Log in</a></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

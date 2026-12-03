@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Calendar — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/calendar.js"></script>
+</head>
+<body data-title="Calendar">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <div class="page-head page-head--row">
+      <div>
+        <p class="eyebrow">Release calendar</p>
+        <h1 class="page-title" id="cal-title">Premieres</h1>
+      </div>
+      <div class="cal-nav">
+        <button type="button" class="btn btn--sm" id="cal-prev" aria-label="Previous month">‹</button>
+        <button type="button" class="btn btn--sm" id="cal-today">This month</button>
+        <button type="button" class="btn btn--sm" id="cal-next" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <p class="muted cal-hint" id="cal-hint">Add a film to your watchlist and we will remind you on its premiere day.</p>
+    <div class="cal" id="cal"></div>
+    <section class="section">
+      <div class="section__head"><h2>Coming soon</h2></div>
+      <ul class="row-scroll" id="upcoming"></ul>
+    </section>
+  </main>
+</body>
+</html>

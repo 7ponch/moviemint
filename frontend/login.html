@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Log in — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/auth.js"></script>
+</head>
+<body data-title="Log in">
+  <header id="site-header"></header>
+  <main>
+    <div class="auth-wrap">
+      <section class="panel auth-card">
+        <div class="auth-logo" data-logo></div>
+        <h1>Welcome back</h1>
+        <p class="muted">Log in to keep your watchlist, level and playlists.</p>
+        <form id="login-form">
+          <label class="field"><span>Username</span><input name="username" required autocomplete="username"></label>
+          <label class="field"><span>Password</span><input name="password" type="password" required autocomplete="current-password"></label>
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <div class="form-actions"><button type="submit" class="btn btn--primary" style="flex:1">Log in</button></div>
+        </form>
+        <p class="meta" style="margin-top:18px">No account? <a href="register.html" style="color:var(--accent)">Sign up</a></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
