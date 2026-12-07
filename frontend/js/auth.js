@@ -68,9 +68,32 @@ export function getSettings() {
 }
 
 export function avatarHtml(user, cls = "avatar") {
-  if (user?.avatar_url) return `<img class="${cls}" src="${escapeHtml(user.avatar_url)}" alt="">`;
   const letter = escapeHtml((user?.username || "?").slice(0, 1).toUpperCase());
+  if (user?.avatar_url) return `<img class="${cls}" src="${escapeHtml(user.avatar_url)}" alt="" data-letter="${letter}">`;
   return `<span class="${cls}" aria-hidden="true">${letter}</span>`;
+}
+
+/* An avatar link that is not a picture (or no longer exists) falls back to the first letter of the name. */
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || img.dataset.letter === undefined) return;
+  const span = document.createElement("span");
+  span.className = img.className;
+  span.setAttribute("aria-hidden", "true");
+  span.textContent = img.dataset.letter;
+  img.replaceWith(span);
+}, true);
+
+/* Resolves true when the URL really loads as an image. */
+export function imageLoads(url, timeout = 8000) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const done = (ok) => { clearTimeout(timer); img.onload = img.onerror = null; resolve(ok); };
+    const timer = setTimeout(() => done(false), timeout);
+    img.onload = () => done(img.naturalWidth > 0);
+    img.onerror = () => done(false);
+    img.src = url;
+  });
 }
 
 /* The rail shows a few groups; pages inside a group are reached through tabs at the top of the page. */

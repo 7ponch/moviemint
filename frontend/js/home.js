@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { escapeHtml, getCurrentUser, showError } from "./auth.js";
+import { renderTasteBanner } from "./taste.js";
 import {
   emptyLi, formatDate, movieScore, movieTitle, playlistCard, plural, posterHtml, ratingHtml, reviewCard, tile,
 } from "./ui.js";
@@ -138,7 +139,8 @@ async function init() {
 
   document.getElementById("popular-days").addEventListener("change", loadPopular);
   document.getElementById("popular-genre").addEventListener("change", loadPopular);
-  await Promise.all([loadGenres(), loadPopular(), loadForYou()]).catch((err) => showError(pageError, err));
+  await Promise.all([loadGenres(), loadPopular(), loadForYou(), renderTasteBanner(document.getElementById("taste-banner"))])
+    .catch((err) => showError(pageError, err));
 }
 
 init();

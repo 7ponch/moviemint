@@ -164,6 +164,13 @@ async function init() {
   }
   $("tonight-form").addEventListener("submit", (e) => { e.preventDefault(); find(false); });
   $("spin").addEventListener("click", () => find(true));
+  api.taste().then(({ portrait }) => {
+    const el = $("tonight-taste");
+    el.innerHTML = portrait
+      ? `${icon("spark", "icon icon--sm")}<span>“Ask AI” takes your film type into account:</span> <a href="profile.html#taste" translate="no">${escapeHtml(portrait.type_name)}</a>`
+      : `${icon("spark", "icon icon--sm")}<a href="profile.html#taste">Find out your film type</a> <span>and the AI picks get sharper.</span>`;
+    el.hidden = false;
+  }).catch(() => {});
   const askAi = $("ask-ai");
   askAi.insertAdjacentHTML("afterbegin", icon("spark", "icon icon--sm"));
   askAi.addEventListener("click", () => find(false, true));

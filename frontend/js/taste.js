@@ -1,6 +1,6 @@
 /* "Your film type": the AI taste portrait on the profile page, with the optional quiz. */
 import { api } from "./api.js";
-import { escapeHtml } from "./auth.js";
+import { escapeHtml, getCurrentUser } from "./auth.js";
 import { lang } from "./i18n.js";
 import { icon } from "./icons.js";
 import { genreName, posterHtml } from "./ui.js";
@@ -179,5 +179,50 @@ export async function initTaste(container) {
   state = await api.taste();
   bind();
   render();
+  if (location.hash === "#taste") box.scrollIntoView({ block: "start" });
   if (needsRefresh()) refresh();
+}
+
+/* ---------- the banner on the home page ---------- */
+
+function fan(picks) {
+  const posters = picks.filter((p) => p.movie.poster_url).slice(0, 3);
+  if (!posters.length) return `<div class="taste-banner__art taste-banner__art--empty" aria-hidden="true">${icon("spark")}</div>`;
+  return `<div class="taste-banner__art" aria-hidden="true">${posters.map((p, i) =>
+    `<span class="taste-banner__poster" style="--i:${i - (posters.length - 1) / 2}">${posterHtml(p.movie)}</span>`).join("")}</div>`;
+}
+
+export async function renderTasteBanner(container) {
+  const user = await getCurrentUser();
+  let portrait = null;
+  if (user) {
+    try { portrait = (await api.taste()).portrait; } catch { /* the banner still invites them in */ }
+  }
+  const traits = portrait
+    ? (portrait.source === "basic" ? portrait.traits.map((g) => escapeHtml(genreName(g))) : portrait.traits.map(aiText)).slice(0, 4)
+    : [];
+  container.innerHTML = portrait ? `
+    <div class="taste-banner__body">
+      <p class="eyebrow">${icon("spark", "icon icon--sm")} Your film type${portrait.source === "ai" ? ` <span class="badge">AI</span>` : ""}</p>
+      <h2 class="taste-banner__name" translate="no">${escapeHtml(portrait.type_name)}</h2>
+      ${portrait.tagline ? `<p class="taste-banner__text">${aiText(portrait.tagline)}</p>` : ""}
+      ${traits.length ? `<ul class="taste__traits">${traits.map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}
+      <div class="form-actions">
+        <a class="btn btn--primary" href="profile.html#taste">Open my film type</a>
+        <a class="btn" href="tonight.html">${icon("spark", "icon icon--sm")}Ask AI for tonight</a>
+      </div>
+    </div>
+    ${fan(portrait.picks)}` : `
+    <div class="taste-banner__body">
+      <p class="eyebrow">${icon("spark", "icon icon--sm")} New · AI</p>
+      <h2 class="taste-banner__name">What kind of viewer are you?</h2>
+      <p class="taste-banner__text">The AI reads your ratings, reviews and lists, describes your film type and picks films that suit you.</p>
+      <div class="form-actions">
+        ${user
+          ? `<a class="btn btn--primary" href="profile.html#taste">Find out my film type</a>`
+          : `<a class="btn btn--primary" href="register.html">Sign up and find out</a><a class="btn" href="login.html?next=/profile.html%23taste">Log in</a>`}
+      </div>
+    </div>
+    ${fan([])}`;
+  container.hidden = false;
 }

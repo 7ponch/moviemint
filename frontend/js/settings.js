@@ -1,7 +1,7 @@
 import { api, setToken, clearToken } from "./api.js";
 import { LANGUAGES, lang, locale, setLang } from "./i18n.js";
 import {
-  applyPrefs, avatarHtml, escapeHtml, paintTheme, renderHeader, requireLogin, resetCurrentUser, showError,
+  applyPrefs, avatarHtml, escapeHtml, imageLoads, paintTheme, renderHeader, requireLogin, resetCurrentUser, showError,
 } from "./auth.js";
 import { ACCENTS as ACCENT_COLORS, THEMES, getTheme } from "./themes.js";
 import { hasPerk, perkLevel } from "./ui.js";
@@ -240,8 +240,23 @@ async function initAccount() {
     form.username.value = user.username;
     form.email.value = user.email;
     form.avatar_url.value = user.avatar_url ?? "";
-    $("avatar-preview").innerHTML = avatarHtml(user, "avatar avatar--round");
+    checkAvatar(user.avatar_url ?? "");
   };
+  // live preview, with a warning when the link is a web page rather than a picture
+  let checking = 0;
+  const checkAvatar = async (url) => {
+    const mine = ++checking;
+    $("avatar-preview").innerHTML = avatarHtml({ ...user, avatar_url: url || null }, "avatar avatar--round");
+    if (!url || !/^https?:\/\//i.test(url)) { $("avatar-warn").hidden = true; return true; }
+    const ok = await imageLoads(url);
+    if (mine === checking) $("avatar-warn").hidden = ok;
+    return ok;
+  };
+  let timer = null;
+  form.avatar_url.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => checkAvatar(form.avatar_url.value.trim()), 450);
+  });
   fill();
   if (!(await hasPerk(user, "avatar"))) {
     $("avatar-hint").textContent = `Avatars unlock at level ${await perkLevel("avatar")}.`;
@@ -260,6 +275,10 @@ async function initAccount() {
     if (email !== user.email) changes.email = email;
     if (avatar !== (user.avatar_url ?? "")) changes.avatar_url = avatar;
     if (!Object.keys(changes).length) return;
+    if (changes.avatar_url && !(await checkAvatar(avatar))) {
+      showError($("profile-error"), new Error("The avatar link is not a picture"));
+      return;
+    }
     try {
       user = await api.updateMe(changes);
       fill();

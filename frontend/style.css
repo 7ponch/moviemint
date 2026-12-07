@@ -1898,3 +1898,35 @@ body.over-hero .tabbar { background: rgba(4, 14, 10, .55); border-top-color: rgb
   display: grid; place-items: center; font-family: var(--font-serif); font-size: 24px; color: var(--muted); }
 .people-row a:hover .people-row__face { border-color: var(--accent); }
 @media (max-width: 620px) { .people-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 20px 12px; } }
+.field small.field-warn { display: block; margin-top: 6px; color: var(--danger); font-size: 12px; line-height: 1.5; }
+
+/* ---------- film type banner on the home page ---------- */
+.taste-banner { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(20px, 4vw, 56px);
+  margin: 0 0 var(--gap); padding: clamp(24px, 4vw, 48px); border: 1px solid var(--border); border-radius: var(--radius);
+  background: linear-gradient(120deg, var(--accent-soft), transparent 60%), var(--surface); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+.taste-banner::before { content: ""; position: absolute; z-index: -1; right: -120px; top: -160px; width: 520px; height: 520px; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--accent-soft), transparent); pointer-events: none; }
+.taste-banner__body { display: grid; gap: 14px; justify-items: start; max-width: 620px; }
+.taste-banner .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); }
+.taste-banner__name { font-family: var(--font-display); font-stretch: 125%; font-weight: 800; font-size: clamp(28px, 4.6vw, 52px); line-height: 1; text-wrap: balance; }
+.taste-banner__text { margin: 0; font-family: var(--font-serif); font-size: clamp(18px, 2vw, 22px); font-style: italic; color: var(--muted); line-height: 1.4; }
+.taste-banner .form-actions { margin-top: 4px; }
+.taste-banner__art { position: relative; width: 250px; height: 230px; }
+.taste-banner__poster { position: absolute; left: 50%; top: 50%; width: 120px;
+  transform: translate(-50%, -50%) translateX(calc(var(--i) * 72px)) rotate(calc(var(--i) * 9deg)) translateY(calc(var(--i) * var(--i) * 10px));
+  transition: transform .4s var(--ease); }
+.taste-banner__poster .poster { border-radius: 8px; box-shadow: var(--poster-shadow); }
+.taste-banner__poster:nth-child(2) { z-index: 1; }
+.taste-banner:hover .taste-banner__poster { transform: translate(-50%, -52%) translateX(calc(var(--i) * 84px)) rotate(calc(var(--i) * 12deg)) translateY(calc(var(--i) * var(--i) * 12px)); }
+.taste-banner__art--empty { display: grid; place-items: center; color: var(--accent); }
+.taste-banner__art--empty .icon { width: 150px; height: 150px; stroke-width: .7; opacity: .8; }
+@media (max-width: 760px) {
+  .taste-banner { grid-template-columns: 1fr; }
+  .taste-banner__art { width: 100%; height: 170px; order: -1; }
+  .taste-banner__poster { width: 88px; }
+  .taste-banner__art--empty .icon { width: 100px; height: 100px; }
+}
+@media (prefers-reduced-motion: reduce) { .taste-banner__poster { transition: none; } }
+.tonight-taste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.tonight-taste .icon { color: var(--accent); }
+.tonight-taste a { color: var(--accent); font-weight: 500; }
