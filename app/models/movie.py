@@ -30,6 +30,7 @@ class Movie(Base):
     tmdb_id: Mapped[Optional[int]] = mapped_column(Integer, unique=True)
     release_date: Mapped[Optional[date]] = mapped_column(Date, index=True)
     tmdb_rating: Mapped[Optional[float]] = mapped_column(Float)
+    tmdb_vote_count: Mapped[Optional[int]] = mapped_column(Integer)
     free_stream_url: Mapped[Optional[str]] = mapped_column(Text)
     backdrop_url: Mapped[Optional[str]] = mapped_column(Text)
     scene_urls: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")

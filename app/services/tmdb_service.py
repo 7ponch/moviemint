@@ -239,6 +239,7 @@ def import_movie(db, client, tmdb_id):
     movie.trailer_url = _trailer_url(data.get("videos")) or movie.trailer_url
     movie.scene_urls = _scene_urls(data.get("images"), data.get("backdrop_path")) or movie.scene_urls or []
     movie.tmdb_rating = data.get("vote_average")
+    movie.tmdb_vote_count = data.get("vote_count")
     movie.runtime = data.get("runtime") or movie.runtime
     movie.similar_tmdb_ids = _similar_ids(data) or movie.similar_tmdb_ids or []
     movie.translations = _translations(data.get("translations")) or movie.translations or {}
@@ -308,6 +309,24 @@ def refresh_providers(db, client):
         except TMDBError:
             continue
         _sync_providers(db, movie, data.get("watch/providers"), client.region)
+        db.commit()
+        count += 1
+    return count
+
+
+def refresh_votes(db, client):
+    from app.services import movie_service
+
+    count = 0
+    for movie in db.scalars(select(Movie).where(Movie.tmdb_id.is_not(None)).order_by(Movie.id)).all():
+        try:
+            data = client.movie_basic(movie.tmdb_id)
+        except TMDBError:
+            continue
+        movie.tmdb_rating = data.get("vote_average")
+        movie.tmdb_vote_count = data.get("vote_count")
+        if movie.reviews_count:
+            movie_service.recalculate_rating(db, movie.id)
         db.commit()
         count += 1
     return count

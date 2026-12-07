@@ -49,6 +49,9 @@ class TMDBClient:
                          append_to_response="credits,videos,watch/providers,images,recommendations,similar,translations",
                          include_image_language="null")
 
+    def movie_basic(self, tmdb_id):
+        return self._get(f"/movie/{tmdb_id}")
+
     def movie_credits(self, tmdb_id):
         return self._get(f"/movie/{tmdb_id}/credits")
 

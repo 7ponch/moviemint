@@ -17,6 +17,7 @@ def main():
     lst.add_argument("name", choices=tmdb_service.MOVIE_LISTS)
     lst.add_argument("--pages", type=int, default=1)
     sub.add_parser("providers", help="refresh where-to-watch data for imported movies")
+    sub.add_parser("votes", help="refresh TMDB rating and vote count, then re-check hidden gems")
     sub.add_parser("credits", help="re-read cast and crew (writers, composers, ...) for every imported movie")
     tv = sub.add_parser("tv", help="import TV series (with episodes) by TMDB id")
     tv.add_argument("tmdb_ids", type=int, nargs="+")
@@ -66,6 +67,8 @@ def main():
                 if i % 50 == 0:
                     print(f"{i}/{len(movies)}", flush=True)
             print(f"refreshed credits for {done} of {len(movies)} movies")
+        elif args.command == "votes":
+            print(f"refreshed votes for {tmdb_service.refresh_votes(db, client)} movies")
         elif args.command == "providers":
             print(f"refreshed {tmdb_service.refresh_providers(db, client)} movies")
     return 0

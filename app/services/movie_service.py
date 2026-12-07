@@ -6,6 +6,7 @@ from app.services.common import commit_or_409, title_matches
 
 HIDDEN_GEM_MIN_RATING = 8.0
 HIDDEN_GEM_MAX_REVIEWS = 5
+HIDDEN_GEM_MAX_TMDB_VOTES = 2000
 
 
 def _title_taken(db, title, year, exclude_id=None):
@@ -104,5 +105,6 @@ def recalculate_rating(db, movie_id):
         return
     average = float(average)
     movie.rating = round(average, 1)
-    is_gem = average >= HIDDEN_GEM_MIN_RATING and count < HIDDEN_GEM_MAX_REVIEWS
+    little_known = movie.tmdb_vote_count is None or movie.tmdb_vote_count < HIDDEN_GEM_MAX_TMDB_VOTES
+    is_gem = average >= HIDDEN_GEM_MIN_RATING and count < HIDDEN_GEM_MAX_REVIEWS and little_known
     movie.section = "hidden_gem" if is_gem else "mainstream"
