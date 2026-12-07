@@ -82,10 +82,16 @@ function renderHero() {
       : `TMDB ${movie.tmdb_rating.toFixed(1)}`}</span>`
     : `<span style="font-size:12px;color:rgba(255,255,255,.75)">Not rated yet</span>`;
 
-  const directors = credits.filter((c) => c.role === "director");
+  const names = (role, max = 3) => {
+    const people = credits.filter((c) => c.role === role).slice(0, max);
+    return people.length ? people.map((d) => `<a href="person.html?id=${d.person.id}" translate="no">${escapeHtml(d.person.name)}</a>`).join(", ") : null;
+  };
   const facts = [
     ["Premiere", movie.release_date ? formatDate(movie.release_date, { day: "numeric", month: "long", year: "numeric" }) : String(movie.year)],
-    ["Director", directors.length ? directors.map((d) => `<a href="person.html?id=${d.person.id}">${escapeHtml(d.person.name)}</a>`).join(", ") : null],
+    ["Director", names("director")],
+    ["Writing", names("writer")],
+    ["Music", names("composer", 2)],
+    ["Cinematography", names("cinematographer", 2)],
     ["Genre", escapeHtml(genreName(movie.genre))],
     ["Runtime", movie.runtime ? `${Math.floor(movie.runtime / 60) ? `${Math.floor(movie.runtime / 60)} h ` : ""}${movie.runtime % 60} min` : null],
   ];
@@ -356,6 +362,7 @@ function initReviewForm() {
 }
 
 /* ---------- cast ---------- */
+const CREW_LABELS = { director: "Director", writer: "Writer", composer: "Music", cinematographer: "Cinematography" };
 function renderCredits() {
   $("credits-list").innerHTML = credits.map((c) => `
     <li class="person-chip">
@@ -365,7 +372,7 @@ function renderCredits() {
           : `<span class="face">${escapeHtml(c.person.name.slice(0, 1))}</span>`}
         ${escapeHtml(c.person.name)}
       </a>
-      <small>${c.role === "director" ? "Director" : escapeHtml(c.character)}</small>
+      <small>${CREW_LABELS[c.role] ? `<span>${c.role === "writer" && c.character ? escapeHtml(c.character) : CREW_LABELS[c.role]}</span>` : `<span translate="no">${escapeHtml(c.character)}</span>`}</small>
     </li>`).join("");
   $("credits-empty").hidden = credits.length > 0;
 }

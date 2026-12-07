@@ -73,18 +73,43 @@ export function avatarHtml(user, cls = "avatar") {
   return `<span class="${cls}" aria-hidden="true">${letter}</span>`;
 }
 
+/* The rail shows a few groups; pages inside a group are reached through tabs at the top of the page. */
 const NAV = [
-  { href: "index.html", icon: "home", label: "Home" },
-  { href: "catalog.html", icon: "film", label: "Movies" },
-  { href: "series.html", icon: "tv", label: "Series" },
-  { href: "playlists.html", icon: "playlist", label: "Playlists" },
-  { href: "watchlist.html", icon: "bookmark", label: "Watchlist", auth: true },
-  { href: "feed.html", icon: "users", label: "Friends", auth: true },
-  { href: "diary.html", icon: "book", label: "Diary", auth: true },
-  { href: "tonight.html", icon: "moon", label: "Tonight", auth: true },
-  { href: "calendar.html", icon: "calendar", label: "Calendar" },
-  { href: "leaderboard.html", icon: "trophy", label: "Leaderboard" },
+  { icon: "home", label: "Home", pages: [{ href: "index.html", label: "Home" }] },
+  { icon: "film", label: "Watch", pages: [
+    { href: "catalog.html", label: "Movies" },
+    { href: "series.html", label: "Series" },
+    { href: "tonight.html", label: "Tonight", auth: true },
+    { href: "calendar.html", label: "Calendar" },
+    { href: "people.html", label: "People" },
+  ] },
+  { icon: "bookmark", label: "My shelf", pages: [
+    { href: "watchlist.html", label: "Watchlist", auth: true },
+    { href: "playlists.html", label: "Playlists" },
+    { href: "diary.html", label: "Diary", auth: true },
+  ] },
+  { icon: "users", label: "Friends", pages: [
+    { href: "feed.html", label: "Feed", auth: true },
+    { href: "leaderboard.html", label: "Leaderboard" },
+  ] },
 ];
+
+function navGroups(user) {
+  return NAV.map((g) => ({ ...g, pages: g.pages.filter((p) => !p.auth || user) })).filter((g) => g.pages.length);
+}
+
+function renderSubnav(group, here, icon) {
+  const main = document.querySelector("main");
+  // detail views (series.html?id=…) keep their full-bleed hero, so no tabs there
+  if (!group || group.pages.length < 2 || !main || new URLSearchParams(location.search).has("id")) return;
+  const nav = document.createElement("nav");
+  nav.className = "subnav";
+  nav.setAttribute("aria-label", group.label);
+  nav.innerHTML = `<span class="subnav__group">${icon(group.icon, "icon icon--sm")}${group.label}</span>
+    <div class="segmented subnav__tabs">${group.pages.map((p) => `
+      <a href="${p.href}"${p.href === here ? ' aria-current="page"' : ""}>${p.label}</a>`).join("")}</div>`;
+  main.prepend(nav);
+}
 
 function currentPage() {
   const file = window.location.pathname.split("/").pop() || "index.html";
@@ -103,10 +128,13 @@ export async function renderHeader() {
   const rail = document.createElement("aside");
   rail.className = "rail";
   rail.setAttribute("aria-label", "Main");
+  const groups = navGroups(user);
+  const group = groups.find((g) => g.pages.some((p) => p.href === here));
+  const groupHere = (g) => (g === group ? ' aria-current="page"' : "");
   rail.innerHTML = `
     <a class="rail__logo" href="index.html" aria-label="MovieMint home">${logoMark()}</a>
-    ${NAV.filter((n) => !n.auth || user).map((n) => `
-      <a class="rail__item" href="${n.href}"${isHere(n.href)}>${icon(n.icon)}<span class="tip">${n.label}</span></a>`).join("")}
+    ${groups.map((g) => `
+      <a class="rail__item" href="${g.pages[0].href}"${groupHere(g)}>${icon(g.icon)}<span class="tip">${g.label}</span></a>`).join("")}
     <div class="rail__spacer"></div>
     ${user?.role === "admin" ? `<a class="rail__item" href="admin.html"${isHere("admin.html")}>${icon("shield")}<span class="tip">Admin</span></a>` : ""}
     ${user ? `<a class="rail__item" href="settings.html"${isHere("settings.html")}>${icon("settings")}<span class="tip">Settings</span></a>
@@ -141,18 +169,20 @@ export async function renderHeader() {
   const tabbar = document.createElement("nav");
   tabbar.className = "tabbar";
   tabbar.setAttribute("aria-label", "Main");
+  const byIcon = Object.fromEntries(groups.map((g) => [g.icon, g]));
   const tabs = [
-    { href: "index.html", icon: "home", label: "Home" },
-    { href: "catalog.html", icon: "film", label: "Movies" },
+    { href: "index.html", icon: "home", label: "Home", group: byIcon.home },
+    { href: "catalog.html", icon: "film", label: "Watch", group: byIcon.film },
     { href: "search.html", icon: "search", label: "Search" },
-    { href: "playlists.html", icon: "playlist", label: "Playlists" },
+    { href: byIcon.bookmark.pages[0].href, icon: "bookmark", label: "My shelf", group: byIcon.bookmark },
     user
       ? { href: "profile.html", icon: "user", label: "Me" }
       : { href: "login.html", icon: "user", label: "Log in" },
   ];
   tabbar.innerHTML = tabs.map((t) => `
-    <a href="${t.href}"${isHere(t.href)}>${icon(t.icon)}<span>${t.label}</span></a>`).join("");
+    <a href="${t.href}"${t.group ? groupHere(t.group) : isHere(t.href)}>${icon(t.icon)}<span>${t.label}</span></a>`).join("");
   document.body.append(tabbar);
+  renderSubnav(group, here, icon);
 
   document.querySelectorAll("[data-logout]").forEach((b) => b.addEventListener("click", logout));
   const langBtn = document.getElementById("lang-btn");

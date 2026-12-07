@@ -1,5 +1,7 @@
 import { api } from "./api.js";
 import { avatarHtml, escapeHtml, requireLogin, showError } from "./auth.js";
+import { lang } from "./i18n.js";
+import { icon } from "./icons.js";
 import { genreName, isHttpUrl, movieScore, movieTitle, posterHtml, stars } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
@@ -16,6 +18,15 @@ const PROVIDERS = [
 ];
 
 const state = { mood: "", max_runtime: "", provider: new Set(), friend: new Set() };
+
+const AI_NOTES = {
+  off: "AI picks are switched off on this server, so here are our usual picks.",
+  limit: "You've used today's AI picks, so here are our usual picks.",
+  failed: "The AI didn't answer this time, so here are our usual picks.",
+};
+
+const aiReason = (p) => (p.ai_reason
+  ? `<p class="ai-reason">${icon("spark", "icon icon--sm")}<span translate="no">${escapeHtml(p.ai_reason)}</span></p>` : "");
 
 function radioChips(container, options, key) {
   container.innerHTML = options.map(([value, label]) => `
@@ -57,6 +68,7 @@ function heroCard(p, group) {
         <p class="eyebrow">${group.length > 1 ? `Tonight for ${group.length}` : "Tonight's pick"}</p>
         <h2 class="tonight-pick__title" translate="no">${escapeHtml(movieTitle(m))}</h2>
         <p class="tonight-pick__meta">${movieScore(m) ? stars(movieScore(m)) : ""}<span>${m.year} · ${escapeHtml(genreName(m.genre))}</span></p>
+        ${aiReason(p)}
         <ul class="reasons">${p.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
         ${p.planned_by.length && group.length > 1 ? `<p class="avatars">${p.planned_by.map((u) => avatarHtml(u, "avatar avatar--xs")).join("")}<span class="meta">want to see it</span></p>` : ""}
         ${providersLine(p)}
@@ -74,25 +86,42 @@ function row(p, i) {
       <div class="tonight-row__info">
         <a class="tonight-row__title" href="movie.html?id=${m.id}" translate="no">${escapeHtml(movieTitle(m))}</a>
         <span class="meta">${m.year} · ${escapeHtml(genreName(m.genre))}</span>
+        ${aiReason(p)}
         <p class="reasons reasons--inline">${p.reasons.map((r) => `<span>${escapeHtml(r)}</span>`).join("")}</p>
         ${providersLine(p)}
       </div>
     </li>`;
 }
 
-async function find(shuffle = false) {
+async function find(shuffle = false, ai = false) {
   showError(pageError, null);
   const hero = $("tonight-hero");
   const list = $("tonight-list");
-  list.innerHTML = `<li class="meta">Looking…</li>`;
+  const intro = $("tonight-ai-intro");
+  const note = $("tonight-ai-note");
+  intro.hidden = true;
+  note.hidden = true;
+  list.innerHTML = `<li class="meta">${ai ? "The AI is choosing…" : "Looking…"}</li>`;
+  const buttons = document.querySelectorAll("#tonight-form button");
+  buttons.forEach((b) => { b.disabled = true; });
   try {
-    const out = await api.tonight({
+    const params = {
       mood: state.mood || null,
       max_runtime: state.max_runtime || null,
       provider: [...state.provider],
       friend: [...state.friend],
-      shuffle,
-    });
+    };
+    const out = ai
+      ? await api.tonight({ ...params, lang: lang() }, { ai: true })
+      : await api.tonight({ ...params, shuffle });
+    if (out.ai_intro) {
+      intro.innerHTML = `${icon("spark")}<span translate="no">${escapeHtml(out.ai_intro)}</span>`;
+      intro.hidden = false;
+    }
+    if (out.ai_note) {
+      note.textContent = AI_NOTES[out.ai_note];
+      note.hidden = false;
+    }
     if (!out.picks.length) {
       hero.hidden = true;
       list.innerHTML = `<li class="empty">Nothing fits all of that. Try a different mood, a longer running time or fewer services.</li>`;
@@ -107,10 +136,12 @@ async function find(shuffle = false) {
     hero.hidden = false;
     hero.innerHTML = heroCard(picks[0], out.group);
     list.innerHTML = picks.slice(1).map(row).join("");
-    hero.scrollIntoView({ behavior: document.documentElement.dataset.motion === "reduce" ? "auto" : "smooth", block: "start" });
+    (out.ai_intro ? intro : hero).scrollIntoView({ behavior: document.documentElement.dataset.motion === "reduce" ? "auto" : "smooth", block: "start" });
   } catch (err) {
     list.innerHTML = "";
     showError(pageError, err);
+  } finally {
+    buttons.forEach((b) => { b.disabled = false; });
   }
 }
 
@@ -133,6 +164,9 @@ async function init() {
   }
   $("tonight-form").addEventListener("submit", (e) => { e.preventDefault(); find(false); });
   $("spin").addEventListener("click", () => find(true));
+  const askAi = $("ask-ai");
+  askAi.insertAdjacentHTML("afterbegin", icon("spark", "icon icon--sm"));
+  askAi.addEventListener("click", () => find(false, true));
 }
 
 init();

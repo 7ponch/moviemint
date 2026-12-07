@@ -96,14 +96,17 @@ export const api = {
   collections: () => request("GET", "/collections"),
   getCollection: (id) => request("GET", `/collections/${id}`),
   calendar: (month) => request("GET", `/calendar${query({ month })}`),
-  tonight: (params = {}) => {
+  tonight: (params = {}, { ai = false } = {}) => {
     const qs = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) {
       for (const item of [].concat(v ?? [])) if (item !== "" && item !== null && item !== false) qs.append(k, item);
     }
     const s = qs.toString();
-    return request("GET", `/tonight${s ? `?${s}` : ""}`);
+    return request("GET", `/tonight${ai ? "/ai" : ""}${s ? `?${s}` : ""}`);
   },
+  taste: () => request("GET", "/me/taste"),
+  refreshTaste: (lang) => request("POST", `/me/taste/refresh${query({ lang })}`),
+  saveTasteQuiz: (answers) => request("PUT", "/me/taste/quiz", answers),
   diary: (params = {}) => request("GET", `/me/diary${query(params)}`),
   addDiary: (data) => request("POST", "/me/diary", data),
   updateDiary: (id, data) => request("PATCH", `/me/diary/${id}`, data),

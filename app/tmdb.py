@@ -49,6 +49,12 @@ class TMDBClient:
                          append_to_response="credits,videos,watch/providers,images,recommendations,similar,translations",
                          include_image_language="null")
 
+    def movie_credits(self, tmdb_id):
+        return self._get(f"/movie/{tmdb_id}/credits")
+
+    def person(self, tmdb_id):
+        return self._get(f"/person/{tmdb_id}", append_to_response="translations")
+
     def collection(self, tmdb_id):
         return self._get(f"/collection/{tmdb_id}", append_to_response="translations")
 

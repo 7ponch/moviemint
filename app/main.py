@@ -7,7 +7,7 @@ from sqlalchemy import text
 from app import scheduler
 from app.config import settings
 from app.database import engine
-from app.routers import admin, auth, community, discover, home, users, movies, people, playlists, reviews, social, suggestions, watch, watchlist
+from app.routers import admin, auth, community, discover, home, users, movies, people, playlists, reviews, social, suggestions, taste, watch, watchlist
 
 
 
@@ -80,6 +80,7 @@ app.include_router(playlists.router)
 app.include_router(watch.router)
 app.include_router(social.router)
 app.include_router(community.router)
+app.include_router(taste.router)
 
 class FrontendFiles(StaticFiles):
     """Static frontend that browsers always revalidate (cheap 304 via ETag), so updates show up at once."""

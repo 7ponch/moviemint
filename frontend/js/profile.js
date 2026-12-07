@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { avatarHtml, escapeHtml, requireLogin, showError } from "./auth.js";
+import { initTaste } from "./taste.js";
 import { emptyLi, formatDate, hasPerk, levelProgress, perkLevel, playlistCard, timeAgo } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
@@ -99,7 +100,7 @@ async function init() {
   user = await requireLogin();
   if (!user) return;
   try {
-    await Promise.all([renderHead(), renderXp(), renderPlaylists(), initSuggestions()]);
+    await Promise.all([renderHead(), initTaste($("taste")), renderXp(), renderPlaylists(), initSuggestions()]);
   } catch (err) {
     showError(pageError, err);
   }

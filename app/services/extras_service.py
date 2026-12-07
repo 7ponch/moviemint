@@ -138,7 +138,7 @@ def _runtime_label(minutes):
     return f"{minutes // 60}h {minutes % 60:02d}m" if minutes >= 60 else f"{minutes}m"
 
 
-def tonight(db, me, mood=None, max_runtime=None, providers=(), friends=(), shuffle=False):
+def tonight(db, me, mood=None, max_runtime=None, providers=(), friends=(), shuffle=False, limit=TONIGHT_SIZE):
     group = [me]
     if friends:
         allowed = community_service.friend_ids(db, me.id)
@@ -224,7 +224,7 @@ def tonight(db, me, mood=None, max_runtime=None, providers=(), friends=(), shuff
             "planned_by": [users[u] for u in who], "providers": provider_names.get(m.id, []),
         })
     picks.sort(key=lambda p: (-p["score"], p["movie"].id))
-    return {"group": group, "picks": picks[:TONIGHT_SIZE]}
+    return {"group": group, "picks": picks[:limit]}
 
 
 def premiere_candidates(db, today=None):

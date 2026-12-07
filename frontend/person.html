@@ -17,14 +17,22 @@
   <header id="site-header"></header>
   <main>
     <p id="page-error" class="error" role="alert" hidden></p>
-    <header class="profile-head" id="person" style="margin:8px 0 8px"></header>
-    <div class="filters-tabs" id="role-tabs" role="group" aria-label="Role">
-      <button type="button" data-role="" aria-pressed="true">All</button>
-      <button type="button" data-role="actor" aria-pressed="false">Acting</button>
-      <button type="button" data-role="director" aria-pressed="false">Directing</button>
-    </div>
-    <ul class="cards" id="filmography"></ul>
-    <div class="empty" id="filmography-empty" hidden>No films in the catalog yet.</div>
+    <header class="page-head person-hero" id="person"></header>
+    <section class="section person-bio" id="person-bio" hidden>
+      <h2>Biography</h2>
+      <p class="person-bio__text" id="bio-text" translate="no"></p>
+      <button type="button" class="btn btn--sm btn--ghost" id="bio-more" hidden>Read more</button>
+    </section>
+    <section class="section" id="best-section" hidden>
+      <div class="section__head"><h2>Best rated</h2></div>
+      <ul class="row-scroll" id="best-films"></ul>
+    </section>
+    <section class="section">
+      <div class="section__head"><h2>Filmography</h2></div>
+      <div class="filters-tabs" id="role-tabs" role="group" aria-label="Role"></div>
+      <ul class="cards" id="filmography"></ul>
+      <div class="empty" id="filmography-empty" hidden>No films in the catalog yet.</div>
+    </section>
   </main>
 </body>
 </html>

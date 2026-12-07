@@ -88,6 +88,13 @@ export function localized(item, field) {
 const R = (ru, kk) => (current === "ru" ? ru : kk);
 const PATTERNS = [
   [/^(.+) — MovieMint$/, (m) => `${tr(m[1])} — MovieMint`],
+  [/^Add at least (\d+) films to your watchlist \(watched or planned\), or take a short quiz, and we'll describe your film type and pick films for you\.$/,
+    (m) => R(`Добавь в свой список хотя бы ${m[1]} фильма (просмотренные или в планах) или пройди короткий тест — и мы опишем твой кинотип и подберём фильмы.`,
+      `Тізіміңе кемінде ${m[1]} фильм қос (көрген не жоспардағы) немесе қысқа тест тапсыр — біз кино түріңді сипаттап, фильмдер таңдаймыз.`)],
+  [/^Add at least (\d+) films to your watchlist or take the quiz first$/,
+    (m) => R(`Сначала добавь в список хотя бы ${m[1]} фильма или пройди тест`, `Алдымен тізімге кемінде ${m[1]} фильм қос немесе тест тапсыр`)],
+  [/^Films seen so far: (\d+)$/, (m) => R(`Просмотрено фильмов: ${m[1]}`, `Көрілген фильмдер: ${m[1]}`)],
+  [/^(\d+) refreshes left today$/, (m) => R(`Обновлений на сегодня: ${m[1]}`, `Бүгінгі жаңартулар: ${m[1]}`)],
   [/^member since (.+)$/, (m) => R(`на сайте с ${m[1]}`, `${m[1]} бастап сайтта`)],
   [/^(\d+) XP to level (\d+)$/, (m) => R(`${m[1]} XP до уровня ${m[2]}`, `${m[2]}-деңгейге ${m[1]} XP`)],
   [/^Lv (\d+)$/, (m) => R(`Ур. ${m[1]}`, `${m[1]}-дең.`)],

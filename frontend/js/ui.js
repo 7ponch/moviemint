@@ -308,7 +308,7 @@ export function followButton(kind, id, following) {
   return `<button type="button" class="btn btn--sm follow-btn${following ? " is-on" : ""}" data-kind="${kind}" data-id="${id}" data-following="${following}">${following ? "Following" : "Follow"}</button>`;
 }
 
-export function bindFollowButtons(root, onError) {
+export function bindFollowButtons(root, onError, onChange = () => {}) {
   root.addEventListener("click", async (e) => {
     const btn = e.target.closest(".follow-btn");
     if (!btn) return;
@@ -320,6 +320,7 @@ export function bindFollowButtons(root, onError) {
       btn.dataset.following = String(!following);
       btn.textContent = following ? "Follow" : "Following";
       btn.classList.toggle("is-on", !following);
+      onChange(btn, !following);
     } catch (err) {
       onError(err);
     } finally {

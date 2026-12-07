@@ -225,8 +225,12 @@ class TonightPick(BaseModel):
     reasons: list[str]
     planned_by: list[UserBrief] = []
     providers: list[str] = []
+    ai_reason: Optional[str] = None
 
 
 class TonightOut(BaseModel):
     group: list[UserBrief]
     picks: list[TonightPick]
+    ai: bool = False
+    ai_intro: Optional[str] = None
+    ai_note: Optional[Literal["off", "limit", "failed"]] = None

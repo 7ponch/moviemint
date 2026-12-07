@@ -16,6 +16,8 @@ services:
         generateValue: true  # Render makes a long random key
       - key: TMDB_API_KEY
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false          # free key from aistudio.google.com; leave empty to run without AI
       - key: RUN_SCHEDULER
         value: "true"
       - key: ACCESS_TOKEN_EXPIRE_MINUTES

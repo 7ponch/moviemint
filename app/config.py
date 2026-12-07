@@ -23,6 +23,14 @@ class Settings(BaseSettings):
     # meant for hosts without a cron, like Render's free plan
     run_scheduler: bool = False
 
+    # Google Gemini for the film-taste portrait and the AI picks on Tonight; without a key both fall back to plain rules
+    gemini_api_key: Optional[str] = None
+    # pinned models: the "-latest" aliases point at the newest ones, which are often overloaded on the free tier
+    gemini_model: str = "gemini-3.5-flash"
+    gemini_fallback_model: Optional[str] = "gemini-3.5-flash-lite"  # tried when the main model is overloaded or slow
+    ai_daily_portraits: int = 5
+    ai_daily_tonight: int = 30
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @field_validator("database_url", "test_database_url")

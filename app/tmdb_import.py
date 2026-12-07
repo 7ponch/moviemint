@@ -17,6 +17,7 @@ def main():
     lst.add_argument("name", choices=tmdb_service.MOVIE_LISTS)
     lst.add_argument("--pages", type=int, default=1)
     sub.add_parser("providers", help="refresh where-to-watch data for imported movies")
+    sub.add_parser("credits", help="re-read cast and crew (writers, composers, ...) for every imported movie")
     tv = sub.add_parser("tv", help="import TV series (with episodes) by TMDB id")
     tv.add_argument("tmdb_ids", type=int, nargs="+")
     args = parser.parse_args()
@@ -49,6 +50,22 @@ def main():
                 except HTTPException as exc:
                     db.rollback()
                     print(f"{tmdb_id}: {exc.detail}", file=sys.stderr)
+        elif args.command == "credits":
+            from sqlalchemy import select
+            from app.models import Movie
+            from app.tmdb import TMDBError
+            movies = db.scalars(select(Movie).where(Movie.tmdb_id.is_not(None)).order_by(Movie.id)).all()
+            done = 0
+            for i, m in enumerate(movies, 1):
+                try:
+                    tmdb_service.refresh_credits(db, client, m)
+                    done += 1
+                except TMDBError as exc:
+                    db.rollback()
+                    print(f"{m.title}: {exc}", file=sys.stderr)
+                if i % 50 == 0:
+                    print(f"{i}/{len(movies)}", flush=True)
+            print(f"refreshed credits for {done} of {len(movies)} movies")
         elif args.command == "providers":
             print(f"refreshed {tmdb_service.refresh_providers(db, client)} movies")
     return 0

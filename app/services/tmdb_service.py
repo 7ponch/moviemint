@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import HTTPException
 from sqlalchemy import delete, func, select
@@ -10,6 +10,17 @@ from app.tmdb import TMDBClient, TMDBError, TMDBNotConfigured, image_url
 
 MOVIE_LISTS = ("popular", "now_playing", "upcoming", "top_rated")
 MAX_CAST = 10
+MAX_PER_CREW_ROLE = 4
+# TMDB crew job -> our role; the job itself is kept in Credit.character ("Novel", "Screenplay", ...)
+CREW_JOBS = {
+    "Director": "director",
+    "Screenplay": "writer", "Writer": "writer", "Story": "writer", "Novel": "writer", "Author": "writer",
+    "Original Story": "writer", "Characters": "writer", "Comic Book": "writer",
+    "Original Music Composer": "composer", "Music": "composer",
+    "Director of Photography": "cinematographer",
+}
+ROLE_DEPARTMENT = {"actor": "Acting", "director": "Directing", "writer": "Writing", "composer": "Sound",
+                   "cinematographer": "Camera"}
 MAX_SCENES = 12
 MIN_YEAR, MAX_YEAR = 1888, 2100
 
@@ -58,10 +69,13 @@ def _upsert_person(db, data, known_for):
 
 
 def _sync_credits(db, movie, credits):
-    wanted = []
+    wanted, per_role = [], {}
     for crew in credits.get("crew", []):
-        if crew.get("job") == "Director":
-            wanted.append((crew, "director", "", 0))
+        role = CREW_JOBS.get(crew.get("job"))
+        if role is None or per_role.get(role, 0) >= MAX_PER_CREW_ROLE:
+            continue
+        per_role[role] = per_role.get(role, 0) + 1
+        wanted.append((crew, role, "" if role == "director" else crew["job"][:200], per_role[role]))
     for cast in sorted(credits.get("cast", []), key=lambda c: c.get("order", 0))[:MAX_CAST]:
         wanted.append((cast, "actor", (cast.get("character") or "")[:200], cast.get("order", 0)))
 
@@ -71,7 +85,7 @@ def _sync_credits(db, movie, credits):
 
     added_person_ids, seen = {}, set()
     for data, role, character, position in wanted:
-        person = _upsert_person(db, data, "Directing" if role == "director" else "Acting")
+        person = _upsert_person(db, data, ROLE_DEPARTMENT[role])
         db.flush()
         if (person.id, role) in seen:
             continue
@@ -80,6 +94,38 @@ def _sync_credits(db, movie, credits):
         if (person.id, role) not in existing:
             added_person_ids[person.id] = None
     return list(added_person_ids)
+
+
+def refresh_credits(db, client, movie):
+    """Re-read a film's cast and crew from TMDB without notifying anyone (used to backfill new roles)."""
+    _sync_credits(db, movie, client.movie_credits(movie.tmdb_id))
+    db.commit()
+
+
+PERSON_DETAILS_TTL = timedelta(days=30)
+
+
+def refresh_person(db, client, person):
+    """Biography, dates and birthplace from TMDB; translations for the languages the UI offers."""
+    data = client.person(person.tmdb_id)
+    person.biography = (data.get("biography") or "").strip()[:6000]
+    person.birthday = _parse_date(data.get("birthday"))
+    person.deathday = _parse_date(data.get("deathday"))
+    person.place_of_birth = (data.get("place_of_birth") or "")[:200]
+    person.popularity = data.get("popularity")
+    if data.get("profile_path"):
+        person.profile_url = image_url(data["profile_path"], "w185")
+    if data.get("known_for_department"):
+        person.known_for = data["known_for_department"][:50]
+    bios = {}
+    for item in ((data.get("translations") or {}).get("translations") or []):
+        lang = item.get("iso_639_1")
+        bio = ((item.get("data") or {}).get("biography") or "").strip()
+        if lang in TRANSLATION_LANGS and bio and lang not in bios:
+            bios[lang] = {"biography": bio[:6000]}
+    person.translations = bios
+    person.details_fetched_at = datetime.now(timezone.utc)
+    db.commit()
 
 
 def _sync_providers(db, movie, providers, region):

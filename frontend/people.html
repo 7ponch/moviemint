@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>People — MovieMint</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2b5a4e">
+  <script src="js/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/people.js"></script>
+</head>
+<body data-title="People">
+  <header id="site-header"></header>
+  <main>
+    <p id="page-error" class="error" role="alert" hidden></p>
+    <div class="page-head">
+      <p class="eyebrow">Directors, writers, actors</p>
+      <h1 class="page-title">People</h1>
+    </div>
+
+    <section class="section people-follow" id="following-section" hidden>
+      <div class="section__head"><h2>New from people you follow</h2></div>
+      <ul class="people-row" id="following-people"></ul>
+      <ul class="row-scroll" id="following-films"></ul>
+    </section>
+
+    <section class="section">
+      <div class="filters-tabs" id="role-tabs" role="group" aria-label="Role">
+        <button type="button" data-role="" aria-pressed="true">Everyone</button>
+        <button type="button" data-role="director" aria-pressed="false">Directors</button>
+        <button type="button" data-role="writer" aria-pressed="false">Writers</button>
+        <button type="button" data-role="actor" aria-pressed="false">Actors</button>
+        <button type="button" data-role="composer" aria-pressed="false">Composers</button>
+        <button type="button" data-role="cinematographer" aria-pressed="false">Cinematographers</button>
+      </div>
+      <form class="toolbar" id="people-search" role="search">
+        <label class="sr-only" for="p-q">Search people</label>
+        <input id="p-q" class="input" name="q" type="search" placeholder="Search people" autocomplete="off">
+      </form>
+      <ul class="people-grid" id="people-grid"></ul>
+      <div class="empty" id="people-empty" hidden>Nobody found.</div>
+      <div class="form-actions" style="justify-content:center;margin-top:24px"><button type="button" class="btn" id="people-more" hidden>Show more</button></div>
+    </section>
+  </main>
+</body>
+</html>

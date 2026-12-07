@@ -107,6 +107,9 @@ function enhance(select) {
       if (button.disabled) return;
       closeOpen();
       active = indexDesc.get.call(select);
+      // a modal <dialog> sits in the top layer above <body>, so the menu has to live inside it to be seen
+      const host = button.closest("dialog[open]") || document.body;
+      if (list.parentElement !== host) host.append(list);
       render();
       list.hidden = false;
       place();
