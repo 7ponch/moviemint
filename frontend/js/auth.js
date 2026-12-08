@@ -167,6 +167,7 @@ export async function renderHeader() {
   const title = document.body.dataset.title || document.title.split(" — ")[0];
   header.className = "topbar";
   header.innerHTML = `
+    <button type="button" class="topbar__burger" aria-label="Menu" aria-controls="drawer" aria-expanded="false">${icon("menu")}</button>
     <a class="topbar__brand" href="index.html" aria-label="MovieMint home">${logoFull()}</a>
     <form class="topbar__search" action="search.html" role="search">
       ${icon("search", "icon icon--sm")}
@@ -206,6 +207,7 @@ export async function renderHeader() {
     <a href="${t.href}"${t.group ? groupHere(t.group) : isHere(t.href)}>${icon(t.icon)}<span>${t.label}</span></a>`).join("");
   document.body.append(tabbar);
   renderSubnav(group, here, icon);
+  setupDrawer({ groups, user, isHere, icon, logoFull, burger: header.querySelector(".topbar__burger") });
 
   document.querySelectorAll("[data-logout]").forEach((b) => b.addEventListener("click", logout));
   const langBtn = document.getElementById("lang-btn");
@@ -243,6 +245,81 @@ export async function renderHeader() {
       }
     }).catch(() => {});
   }
+}
+
+// Below the rail breakpoint the sidebar lives in a drawer: opened by the burger,
+// by pushing the mouse against the left edge, or by swiping in from the left edge.
+const DRAWER_MQ = window.matchMedia("(max-width: 760px)");
+const EDGE_PX = 8;
+const SWIPE_EDGE_PX = 28;
+const SWIPE_MIN_PX = 60;
+
+function setupDrawer({ groups, user, isHere, icon, logoFull, burger }) {
+  const link = (href, label, ico) => `<a class="drawer__link" href="${href}"${isHere(href)}>${ico ? icon(ico) : ""}<span>${label}</span></a>`;
+  const drawer = document.createElement("aside");
+  drawer.className = "drawer";
+  drawer.id = "drawer";
+  drawer.setAttribute("aria-label", "Main");
+  drawer.inert = true;
+  drawer.innerHTML = `
+    <div class="drawer__head">
+      <a class="drawer__brand" href="index.html" aria-label="MovieMint home">${logoFull()}</a>
+      <button type="button" class="drawer__close" aria-label="Close menu">${icon("x")}</button>
+    </div>
+    <nav class="drawer__nav">${groups.map((g) => g.pages.length === 1
+      ? link(g.pages[0].href, g.label, g.icon)
+      : `<p class="drawer__group">${icon(g.icon, "icon icon--sm")}${g.label}</p>
+         ${g.pages.map((p) => link(p.href, p.label)).join("")}`).join("")}
+    </nav>
+    ${user ? `<div class="drawer__foot">
+      ${user.role === "admin" ? link("admin.html", "Admin", "shield") : ""}
+      ${link("settings.html", "Settings", "settings")}
+      <button type="button" class="drawer__link" data-logout>${icon("logout")}<span>Log out</span></button>
+    </div>` : ""}`;
+  const backdrop = document.createElement("div");
+  backdrop.className = "drawer-backdrop";
+  document.body.append(backdrop, drawer);
+
+  let openedByHover = false;
+  const isOpen = () => drawer.classList.contains("is-open");
+  function setOpen(open, byHover = false) {
+    if (open === isOpen()) return;
+    openedByHover = open && byHover;
+    drawer.classList.toggle("is-open", open);
+    backdrop.classList.toggle("is-open", open);
+    document.documentElement.classList.toggle("drawer-open", open);
+    drawer.inert = !open;
+    burger?.setAttribute("aria-expanded", String(open));
+    if (open && !byHover) drawer.querySelector(".drawer__close").focus({ preventScroll: true });
+    if (!open && !byHover && drawer.contains(document.activeElement)) burger?.focus({ preventScroll: true });
+  }
+
+  burger?.addEventListener("click", () => setOpen(!isOpen()));
+  drawer.querySelector(".drawer__close").addEventListener("click", () => setOpen(false));
+  backdrop.addEventListener("click", () => setOpen(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) setOpen(false); });
+  DRAWER_MQ.addEventListener("change", () => setOpen(false));
+
+  document.addEventListener("mousemove", (e) => {
+    if (DRAWER_MQ.matches && !isOpen() && e.clientX <= EDGE_PX) setOpen(true, true);
+  }, { passive: true });
+  drawer.addEventListener("mouseleave", () => { if (openedByHover) setOpen(false); });
+
+  let touch = null;
+  document.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    touch = e.touches.length === 1 && DRAWER_MQ.matches && (isOpen() || t.clientX <= SWIPE_EDGE_PX)
+      ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (!touch) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touch.x;
+    const dy = t.clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    setOpen(dx > 0);
+  }, { passive: true });
 }
 
 export function escapeHtml(value) {
